@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}PTDL{% endblock %}</title>
+    
+    <!-- PWA Meta Tags -->
+    <meta name="description" content="Plateforme intelligente de gestion de projets et tâches avec IA">
+    <meta name="theme-color" content="#007bff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="PTDL">
+    <meta name="msapplication-TileColor" content="#007bff">
+    <meta name="msapplication-config" content="/static/browserconfig.xml">
+    
+    <!-- PWA Manifest -->
+    <link rel="manifest" href="/static/manifest.json">
+    
+    <!-- PWA Icons -->
+    <link rel="icon" type="image/png" sizes="32x32" href="/static/images/icon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/static/images/icon-16x16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
+    <link rel="mask-icon" href="/static/images/safari-pinned-tab.svg" color="#007bff">
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/mobile.css' %}">
+    <link rel="stylesheet" href="{% static 'css/navbar-enhanced.css' %}">
+    {% block extra_head %}{% endblock %}
+  </head>
+  <body>
+    <!-- Navbar améliorée avec sous-menus et icônes colorées -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-lg fixed-top">
+      <div class="container-fluid">
+        <!-- Brand -->
+        <a class="navbar-brand fw-bold text-white d-flex align-items-center" href="/">
+          <img src="/static/images/logo.png" alt="PTDL Logo" class="me-2" style="height:32px; width:auto; vertical-align:middle;">
+          <span class="d-none d-sm-inline">Institut Munich</span>
+        </a>
+        
+        <!-- Mobile toggle -->
+        <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navMain" aria-controls="navMain" aria-expanded="false">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        
+        <!-- Navigation -->
+        <div id="navMain" class="collapse navbar-collapse">
+          <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+            
+            <!-- Dashboard -->
+            <li class="nav-item">
+              <a class="nav-link text-white fw-semibold d-flex align-items-center" href="{% url 'dashboard:index' %}">
+                <i class="bi bi-speedometer2 text-success me-1"></i>
+                <span class="d-none d-sm-inline">Dashboard</span>
+              </a>
+            </li>
+
+            <!-- Gestion des Tâches (Dropdown) -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-white fw-semibold d-flex align-items-center" href="#" id="tasksDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                <i class="fas fa-tasks text-info me-1"></i>
+                <span class="d-none d-sm-inline">Tâches</span>
+              </a>
+              <ul class="dropdown-menu shadow" aria-labelledby="tasksDropdown">
+                <li><a class="dropdown-item" href="{% url 'tasks:task_list' %}">
+                  <i class="bi bi-list-task text-info me-2"></i>Mes Tâches
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'tasks:kanban_board' %}">
+                  <i class="bi bi-columns-gap text-primary me-2"></i>Kanban
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'tasks:calendar_view' %}">
+                  <i class="bi bi-calendar-event text-warning me-2"></i>Calendrier
+                </a></li>
+                {% if request.user.is_authenticated %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="{% url 'tasks:my_validations' %}">
+                  <i class="bi bi-check2-square text-success me-2"></i>Mes Validations
+                </a></li>
+                {% endif %}
+              </ul>
+            </li>
+
+            <!-- Analytics & IA (Dropdown) -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-white fw-semibold d-flex align-items-center" href="#" id="analyticsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                <i class="bi bi-graph-up text-warning me-1"></i>
+                <span class="d-none d-sm-inline">Analytics</span>
+              </a>
+              <ul class="dropdown-menu shadow" aria-labelledby="analyticsDropdown">
+                <li><a class="dropdown-item" href="{% url 'tasks:dashboard_view' %}">
+                  <i class="bi bi-bar-chart text-primary me-2"></i>Statistiques
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'tasks:evaluation_list' %}">
+                  <i class="bi bi-star-half text-warning me-2"></i>Évaluations
+                </a></li>
+                {% if request.user.is_authenticated and request.user.profile %}
+                  {% if request.user.profile.role == 'ADMIN' or request.user.profile.role == 'LEAD' %}
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="/ai/dashboard/">
+                  <i class="fas fa-robot text-success me-2"></i>Dashboard IA
+                </a></li>
+                <li><a class="dropdown-item" href="/hr_analytics/rapport/">
+                  <i class="bi bi-file-earmark-bar-graph text-info me-2"></i>Rapports RH
+                </a></li>
+                <li><a class="dropdown-item" href="/hr-analytics/">
+                  <i class="bi bi-people-fill text-info me-2"></i>Analytics RH
+                </a></li>
+                  {% endif %}
+                {% endif %}
+              </ul>
+            </li>
+
+            <!-- Administration (Visible selon rôle) -->
+            {% if request.user.is_authenticated and request.user.profile and request.user.profile.role == 'ADMIN' %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-white fw-semibold d-flex align-items-center" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                <i class="bi bi-gear-fill text-danger me-1"></i>
+                <span class="d-none d-sm-inline">Admin</span>
+              </a>
+              <ul class="dropdown-menu shadow" aria-labelledby="adminDropdown">
+                <li><a class="dropdown-item" href="/admin/">
+                  <i class="bi bi-shield-lock text-danger me-2"></i>Interface Admin
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'users:team_list' %}">
+                  <i class="bi bi-people text-primary me-2"></i>Gestion Équipes
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'audit_log:list' %}">
+                  <i class="fas fa-history text-secondary me-2"></i>Logs d'Audit
+                </a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li><a class="dropdown-item" href="/gdpr/">
+                  <i class="bi bi-shield-check text-success me-2"></i>RGPD Compliance
+                </a></li>
+                <li><a class="dropdown-item" href="/erp/">
+                  <i class="bi bi-diagram-3 text-info me-2"></i>Intégrations ERP
+                </a></li>
+              </ul>
+            </li>
+            {% elif request.user.is_authenticated and request.user.profile and request.user.profile.role == 'LEAD' %}
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-white fw-semibold d-flex align-items-center" href="#" id="leadDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                <i class="bi bi-person-badge text-warning me-1"></i>
+                <span class="d-none d-sm-inline">Management</span>
+              </a>
+              <ul class="dropdown-menu shadow" aria-labelledby="leadDropdown">
+                <li><a class="dropdown-item" href="{% url 'users:team_list' %}">
+                  <i class="bi bi-people text-primary me-2"></i>Mon Équipe
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'audit_log:list' %}">
+                  <i class="fas fa-history text-secondary me-2"></i>Audit Équipe
+                </a></li>
+                <li><a class="dropdown-item" href="/hr-analytics/">
+                  <i class="bi bi-graph-up-arrow text-success me-2"></i>Performance Équipe
+                </a></li>
+              </ul>
+            </li>
+            {% endif %}
+
+            <!-- Collaboration -->
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-white fw-semibold d-flex align-items-center" href="#" id="collabDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                <i class="bi bi-chat-dots-fill text-success me-1"></i>
+                <span class="d-none d-sm-inline">Social</span>
+              </a>
+              <ul class="dropdown-menu shadow" aria-labelledby="collabDropdown">
+                <li><a class="dropdown-item position-relative" href="{% url 'notifications:list' %}">
+                  <i class="bi bi-bell text-primary me-2"></i>Notifications
+                  {% if notifications_unread_count and notifications_unread_count > 0 %}
+                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+                      {{ notifications_unread_count }}
+                    </span>
+                  {% endif %}
+                </a></li>
+                <li><a class="dropdown-item" href="{% url 'feedback:create' %}">
+                  <i class="bi bi-chat-square-heart text-success me-2"></i>Donner Feedback
+                </a></li>
+                <li><a class="dropdown-item" href="/collaboration/">
+                  <i class="bi bi-share text-info me-2"></i>Collaboration
+                </a></li>
+              </ul>
+            </li>
+
+
+          </ul>
+
+          <!-- Documentation -->
+          <ul class="navbar-nav">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle text-white fw-semibold d-flex align-items-center" href="#" id="docDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                <i class="bi bi-journal-bookmark-fill text-warning me-1"></i>
+                <span class="d-none d-sm-inline">Documentation</span>
+              </a>
+              <ul class="dropdown-menu shadow" aria-labelledby="docDropdown">
+                <li><a class="dropdown-item" href="/docs/WORKFLOWS_PAR_ROLE_GUIDE.md" target="_blank">
+                  <i class="bi bi-diagram-3 text-info me-2"></i>Workflows par rôle
+                </a></li>
+                <li><a class="dropdown-item" href="/docs/WORKFLOWS_PAR_ROLE_DIAGRAMMES.md" target="_blank">
+                  <i class="bi bi-diagram-2 text-primary me-2"></i>Diagrammes Workflows
+                </a></li>
+                <li><a class="dropdown-item" href="/docs/AI_ML_MODULE_GUIDE_COMPLET.md" target="_blank">
+                  <i class="fas fa-robot text-success me-2"></i>Guide AI/ML
+                </a></li>
+                <li><a class="dropdown-item" href="/docs/USER_GUIDE.md" target="_blank">
+                  <i class="bi bi-journal-text text-secondary me-2"></i>Guide Utilisateur
+                </a></li>
+                <li><a class="dropdown-item" href="/docs/ADMIN_SECTIONS_GUIDE.html" target="_blank">
+                  <i class="bi bi-shield-lock text-danger me-2"></i>Guide Admin (Sections Django)
+                </a></li>
+              </ul>
+            </li>
+          </ul>
+
+          <!-- User Menu -->
+          <ul class="navbar-nav">
+            {% if request.user.is_authenticated %}
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle text-white fw-semibold d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false" data-bs-auto-close="outside">
+                  <i class="bi bi-person-circle text-light me-1"></i>
+                  <span class="d-none d-sm-inline">{{ request.user.first_name|default:request.user.username }}</span>
+                  {% if request.user.is_authenticated and request.user.profile %}<small class="badge bg-secondary ms-1 d-none d-md-inline">{{ request.user.profile.role }}</small>{% endif %}
+                </a>
+                <ul class="dropdown-menu dropdown-menu-end shadow">
+                  <li class="dropdown-header">
+                    <i class="bi bi-person-circle me-1"></i>{{ request.user.get_full_name|default:request.user.username }}
+                    {% if request.user.profile %}<br><small class="text-muted">{{ request.user.profile.get_role_display }}</small>{% endif %}
+                  </li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item" href="{% url 'users:profile' %}">
+                    <i class="bi bi-person text-primary me-2"></i>Mon Profil
+                  </a></li>
+                  <li><a class="dropdown-item" href="/settings/">
+                    <i class="bi bi-gear text-secondary me-2"></i>Paramètres
+                  </a></li>
+                  <li class="d-lg-none"><a class="dropdown-item" href="https://help.ptdl.com" target="_blank">
+                    <i class="bi bi-question-circle text-info me-2"></i>Aide
+                  </a></li>
+                  <li><hr class="dropdown-divider"></li>
+                  <li><a class="dropdown-item text-danger" href="/admin/logout/">
+                    <i class="bi bi-box-arrow-right me-2"></i>Se Déconnecter
+                  </a></li>
+                </ul>
+              </li>
+            {% else %}
+              <li class="nav-item">
+                <a class="btn btn-warning btn-sm ms-2 fw-semibold" href="/admin/login/">
+                  <i class="bi bi-box-arrow-in-right me-1"></i>
+                  <span class="d-none d-sm-inline">Se connecter</span>
+                </a>
+              </li>
+            {% endif %}
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container my-2">
+      {% block content %}{% endblock %}
+    </main>
+
+    <!-- Composant PWA -->
+    {% include 'components/pwa_install_button.html' %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- PWA Scripts -->
+    <script src="/static/js/pwa-install.js"></script>
+    <script src="/static/js/performance-optimizer.js"></script>
+    
+    <!-- Script pour corriger les dropdowns -->
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // Initialiser tous les dropdowns Bootstrap
+        var dropdownElementList = [].slice.call(document.querySelectorAll('.dropdown-toggle'));
+        var dropdownList = dropdownElementList.map(function (dropdownToggleEl) {
+          return new bootstrap.Dropdown(dropdownToggleEl, {
+            autoClose: 'outside'
+          });
+        });
+        
+        // Debug: vérifier que les dropdowns sont initialisés
+        console.log('Dropdowns initialisés:', dropdownList.length);
+        
+        // Ajouter des listeners pour debug
+        dropdownElementList.forEach(function(element) {
+          element.addEventListener('click', function(e) {
+            console.log('Dropdown cliqué:', this.id);
+          });
+        });
+      });
+      
+      // Enregistrer le Service Worker
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/static/js/sw.js')
+            .then(registration => {
+              console.log('[PWA] Service Worker enregistré:', registration.scope);
+            })
+            .catch(error => {
+              console.log('[PWA] Erreur Service Worker:', error);
+            });
+        });
+      }
+        
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

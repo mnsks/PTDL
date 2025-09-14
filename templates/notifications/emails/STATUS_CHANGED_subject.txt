@@ -1,0 +1,1 @@
+[PTDL] Statut mis à jour: {{ notif.payload.task_title|default:"Tâche" }} ({{ notif.payload.to|default:"?" }})

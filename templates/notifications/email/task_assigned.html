@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nouvelle tâche assignée</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #28a745; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f8f9fa; }
+        .footer { padding: 10px; text-align: center; font-size: 12px; color: #666; }
+        .btn { display: inline-block; padding: 10px 20px; background: #28a745; color: white; text-decoration: none; border-radius: 5px; }
+        .task-info { background: white; padding: 15px; border-left: 4px solid #28a745; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 Nouvelle tâche assignée</h1>
+        </div>
+        
+        <div class="content">
+            <p>Bonjour {{ user.get_full_name|default:user.username }},</p>
+            
+            <p>Une nouvelle tâche vous a été assignée par <strong>{{ payload.assigner_name }}</strong>.</p>
+            
+            <div class="task-info">
+                <h3>{{ payload.task_title }}</h3>
+                {% if payload.due_date %}
+                    <p><strong>📅 Échéance :</strong> {{ payload.due_date|date:"d/m/Y" }}</p>
+                {% endif %}
+                {% if object.description %}
+                    <p><strong>📝 Description :</strong> {{ object.description }}</p>
+                {% endif %}
+                {% if object.priority %}
+                    <p><strong>⚡ Priorité :</strong> {{ object.get_priority_display }}</p>
+                {% endif %}
+            </div>
+            
+            <p>
+                <a href="{{ site_url }}{% url 'tasks:task_detail' object.id %}" class="btn">
+                    Voir la tâche
+                </a>
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>Cet email a été envoyé automatiquement par PTDL.</p>
+        </div>
+    </div>
+</body>
+</html>

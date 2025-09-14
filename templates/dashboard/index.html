@@ -1,0 +1,146 @@
+{% extends "base_dashboard.html" %}
+{% block dashboard_content %}
+<!-- Chart.js CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<!-- Script custom -->
+<script src="/static/js/dashboard_charts.js"></script>
+
+{{ task_status_labels|json_script:'task-status-labels' }}
+{{ task_status_counts|json_script:'task-status-counts' }}
+{{ feedback_labels|json_script:'feedback-labels' }}
+{{ feedback_counts|json_script:'feedback-counts' }}
+<script>
+  window.taskStatusLabels = JSON.parse(document.getElementById('task-status-labels').textContent);
+  window.taskStatusCounts = JSON.parse(document.getElementById('task-status-counts').textContent);
+  window.feedbackLabels = JSON.parse(document.getElementById('feedback-labels').textContent);
+  window.feedbackCounts = JSON.parse(document.getElementById('feedback-counts').textContent);
+</script>
+<div class="d-flex justify-content-between align-items-center mb-2 gap-2">
+  <h3 class="mb-0">Tableau de bord</h3>
+  <div class="d-flex gap-2">
+    <a href="{% url 'tasks:task_list' %}" class="btn btn-primary btn-sm px-3 rounded-pill shadow-sm">
+      <i class="bi bi-list-task"></i> Toutes les tâches
+    </a>
+    <a href="{% url 'tasks:evaluation_list' %}" class="btn btn-info btn-sm px-3 rounded-pill shadow-sm">
+      <i class="bi bi-graph-up"></i> Évaluations
+    </a>
+    <a href="{% url 'tasks:task_create' %}" class="btn btn-success btn-sm px-3 rounded-pill shadow-sm">
+      <i class="bi bi-plus-circle"></i> Nouvelle tâche
+    </a>
+  </div>
+</div>
+<div class="row g-3">
+  <!-- Graphiques -->
+  <div class="col-12 col-lg-6">
+    <div class="card mb-2">
+      <div class="card-body">
+        <h6 class="card-title">Répartition des statuts de mes tâches</h6>
+        <canvas id="chart-tasks-status" height="120" style="max-height:120px;"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card mb-2">
+      <div class="card-body">
+        <h6 class="card-title">Répartition des notes de feedback reçues</h6>
+        <canvas id="chart-feedback" height="120" style="max-height:120px;"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-body d-flex gap-2 flex-wrap py-2 px-2">
+        <div>
+          <div class="text-muted small">Throughput (7j)</div>
+          <div class="fs-4 fw-semibold">{{ throughput_7d }}</div>
+        </div>
+        <div>
+          <div class="text-muted small">On-time (30j)</div>
+          <div class="fs-4 fw-semibold">{{ on_time_rate }}%</div>
+        </div>
+        <div>
+          <div class="text-muted small">Note moyenne</div>
+          <div class="fs-4 fw-semibold">{{ avg_feedback|default:"-" }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Mes tâches du jour</h5>
+        {% if my_tasks_today %}
+        <ul class="list-group list-group-flush">
+          {% for t in my_tasks_today %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="{% url 'tasks:task_detail' t.id %}" class="text-decoration-none">{{ t.title }}</a>
+            <div class="d-flex align-items-center gap-2">
+              <a class="btn btn-sm btn-outline-success" href="{% url 'feedback:create' %}?task={{ t.id }}&next={% url 'dashboard:index' %}">Donner un feedback</a>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:evaluation_create' %}?task={{ t.id }}">Évaluer</a>
+              <small class="text-muted">Échéance: {{ t.due_date }}</small>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">Aucune tâche due aujourd'hui.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Notifications</h5>
+        <p class="text-muted">Non lues: {{ notifications_unread_count }}</p>
+        <a class="btn btn-sm btn-outline-primary" href="{% url 'notifications:list' %}">Ouvrir le centre</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">En retard</h5>
+        {% if my_overdue %}
+        <ul class="list-group list-group-flush">
+          {% for t in my_overdue %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="{% url 'tasks:task_detail' t.id %}" class="text-decoration-none">{{ t.title }}</a>
+            <div class="d-flex align-items-center gap-2">
+              <a class="btn btn-sm btn-outline-success" href="{% url 'feedback:create' %}?task={{ t.id }}&next={% url 'dashboard:index' %}">Donner un feedback</a>
+              <a class="btn btn-sm btn-outline-primary" href="{% url 'tasks:evaluation_create' %}?task={{ t.id }}">Évaluer</a>
+              <small class="text-danger">Due: {{ t.due_date }}</small>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">Aucune tâche en retard.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-12 col-lg-6">
+    <div class="card">
+      <div class="card-body">
+        <h5 class="card-title">Validations en attente</h5>
+        {% if approvals_pending %}
+        <ul class="list-group list-group-flush">
+          {% for t in approvals_pending %}
+          <li class="list-group-item d-flex justify-content-between align-items-center">
+            <a href="{% url 'tasks:task_detail' t.id %}" class="text-decoration-none">{{ t.title }}</a>
+            <div class="d-flex gap-1">
+              <a class="btn btn-sm btn-outline-secondary" href="{% url 'tasks:task_detail' t.id %}">Ouvrir</a>
+              <a class="btn btn-sm btn-outline-warning" href="{% url 'tasks:evaluation_create' %}?task={{ t.id }}">Évaluer</a>
+            </div>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">Aucune validation en attente.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

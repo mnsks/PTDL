@@ -1,0 +1,122 @@
+[
+  {
+    "model": "users.team",
+    "pk": 1,
+    "fields": {
+      "name": "Développement",
+      "description": "Équipe de développement logiciel"
+    }
+  },
+  {
+    "model": "users.team",
+    "pk": 2,
+    "fields": {
+      "name": "Support",
+      "description": "Équipe support technique"
+    }
+  },
+  {
+    "model": "projects.project",
+    "pk": 101,
+    "fields": {
+      "name": "Plateforme SaaS",
+      "description": "Développement d'une plateforme SaaS collaborative",
+      "start_date": "2025-01-01",
+      "end_date": "2025-06-30"
+    }
+  },
+  {
+    "model": "projects.project",
+    "pk": 102,
+    "fields": {
+      "name": "Migration Cloud",
+      "description": "Migration de l'infrastructure vers le cloud Azure",
+      "start_date": "2025-02-01",
+      "end_date": "2025-05-31"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 1,
+    "fields": {
+      "title": "Développer API v1",
+      "project": 101,
+      "created_by": 1,
+      "status": "DONE",
+      "priority": "HIGH",
+      "type": "feature",
+      "due_date": "2025-01-20",
+      "completed_at": "2025-01-22"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 2,
+    "fields": {
+      "title": "Corriger bug login",
+      "project": 101,
+      "created_by": 2,
+      "status": "DONE",
+      "priority": "MEDIUM",
+      "type": "bug",
+      "due_date": "2025-01-15",
+      "completed_at": "2025-01-14"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 3,
+    "fields": {
+      "title": "Rédiger documentation",
+      "project": 102,
+      "created_by": 3,
+      "status": "DONE",
+      "priority": "LOW",
+      "type": "doc",
+      "due_date": "2025-01-10",
+      "completed_at": "2025-01-12"
+    }
+  },
+  {
+    "model": "feedback.taskfeedback",
+    "pk": 1,
+    "fields": {
+      "task": 1,
+      "author": 2,
+      "target_user": 1,
+      "rating": 4,
+      "comment": "Bon travail",
+      "feedback_type": "peer",
+      "is_anonymous": false,
+      "created_at": "2025-01-22T10:00:00Z"
+    }
+  },
+  {
+    "model": "feedback.taskfeedback",
+    "pk": 2,
+    "fields": {
+      "task": 2,
+      "author": 1,
+      "target_user": 2,
+      "rating": 5,
+      "comment": "Rapide et efficace",
+      "feedback_type": "manager",
+      "is_anonymous": false,
+      "created_at": "2025-01-14T14:00:00Z"
+    }
+  },
+  {
+    "model": "feedback.taskfeedback",
+    "pk": 3,
+    "fields": {
+      "task": 3,
+      "author": 1,
+      "target_user": 3,
+      "rating": 4,
+      "comment": "Bonne rédaction",
+      "feedback_type": "peer",
+      "is_anonymous": true,
+      "created_at": "2025-01-12T11:00:00Z"
+    }
+  }
+]

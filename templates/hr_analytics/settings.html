@@ -1,0 +1,442 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<style>
+.settings-card {
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-bottom: 1.5rem;
+}
+
+.settings-section {
+    border-bottom: 1px solid #e9ecef;
+    padding: 1.5rem;
+}
+
+.settings-section:last-child {
+    border-bottom: none;
+}
+
+.setting-item {
+    margin-bottom: 1rem;
+}
+
+.setting-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.setting-description {
+    font-size: 0.9rem;
+    color: #6c757d;
+    margin-bottom: 0.75rem;
+}
+
+.range-input {
+    width: 100%;
+}
+
+.range-value {
+    font-weight: bold;
+    color: #007bff;
+    margin-left: 1rem;
+}
+
+.alert-preview {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1rem;
+    margin-top: 1rem;
+}
+
+.config-status {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.8em;
+    font-weight: 600;
+}
+
+.status-active { background: #d4edda; color: #155724; }
+.status-inactive { background: #f8d7da; color: #721c24; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    {% if error %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {{ error }}
+        </div>
+    {% else %}
+        <!-- En-tête -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1><i class="fas fa-cog me-2"></i>{{ page_title }}</h1>
+                <p class="text-muted">Configuration des paramètres d'analyse RH et des seuils d'alerte</p>
+            </div>
+            <div class="col-md-4 text-end">
+                <button type="button" class="btn btn-success" onclick="saveSettings()">
+                    <i class="fas fa-save me-2"></i>Sauvegarder
+                </button>
+                <button type="button" class="btn btn-outline-secondary ms-2" onclick="resetToDefaults()">
+                    <i class="fas fa-undo me-2"></i>Défaut
+                </button>
+            </div>
+        </div>
+
+        <form id="settingsForm">
+            <div class="row">
+                <!-- Configuration générale -->
+                <div class="col-lg-6">
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-shield-alt me-2"></i>Anonymisation et Sécurité</h5>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <div class="setting-item">
+                                <div class="setting-label">Niveau d'anonymisation</div>
+                                <div class="setting-description">
+                                    Contrôle le niveau de protection des données personnelles dans les analyses
+                                </div>
+                                <select name="anonymization_level" class="form-select">
+                                    <option value="basic" {% if settings.anonymization_level == 'basic' %}selected{% endif %}>
+                                        Basique - Hachage simple des identifiants
+                                    </option>
+                                    <option value="advanced" {% if settings.anonymization_level == 'advanced' %}selected{% endif %}>
+                                        Avancé - Hachage avec salt et agrégation (Recommandé)
+                                    </option>
+                                    <option value="strict" {% if settings.anonymization_level == 'strict' %}selected{% endif %}>
+                                        Strict - Anonymisation complète avec bruit statistique
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-label">Rétention des données (jours)</div>
+                                <div class="setting-description">
+                                    Durée de conservation des données d'analyse avant suppression automatique
+                                </div>
+                                <input type="number" name="data_retention_days" class="form-control" 
+                                       value="{{ settings.data_retention_days }}" min="30" max="2555">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-clock me-2"></i>Fréquences de Calcul</h5>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <div class="setting-item">
+                                <div class="setting-label">Calcul des métriques</div>
+                                <div class="setting-description">
+                                    Fréquence de recalcul des métriques de performance d'équipe
+                                </div>
+                                <select name="metrics_calculation_frequency" class="form-select">
+                                    <option value="daily" {% if settings.metrics_calculation_frequency == 'daily' %}selected{% endif %}>
+                                        Quotidien
+                                    </option>
+                                    <option value="weekly" {% if settings.metrics_calculation_frequency == 'weekly' %}selected{% endif %}>
+                                        Hebdomadaire (Recommandé)
+                                    </option>
+                                    <option value="monthly" {% if settings.metrics_calculation_frequency == 'monthly' %}selected{% endif %}>
+                                        Mensuel
+                                    </option>
+                                </select>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-label">Évaluation burnout (jours)</div>
+                                <div class="setting-description">
+                                    Intervalle entre les évaluations automatiques du risque de burnout
+                                </div>
+                                <input type="range" name="burnout_assessment_frequency" class="range-input" 
+                                       value="{{ settings.burnout_assessment_frequency }}" min="7" max="90" 
+                                       oninput="updateRangeValue(this, 'burnoutFreqValue')">
+                                <span id="burnoutFreqValue" class="range-value">{{ settings.burnout_assessment_frequency }} jours</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Seuils d'alerte -->
+                <div class="col-lg-6">
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-exclamation-triangle me-2"></i>Seuils d'Alerte</h5>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <div class="setting-item">
+                                <div class="setting-label">Risque de burnout (%)</div>
+                                <div class="setting-description">
+                                    Seuil déclenchant une alerte pour risque de burnout élevé
+                                </div>
+                                <input type="range" name="burnout_risk_threshold" class="range-input" 
+                                       value="{{ settings.burnout_risk_threshold }}" min="50" max="95" step="5"
+                                       oninput="updateRangeValue(this, 'burnoutThresholdValue')">
+                                <span id="burnoutThresholdValue" class="range-value">{{ settings.burnout_risk_threshold }}%</span>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-label">Baisse de performance (%)</div>
+                                <div class="setting-description">
+                                    Pourcentage de baisse déclenchant une alerte de performance
+                                </div>
+                                <input type="range" name="performance_decline_threshold" class="range-input" 
+                                       value="{{ settings.performance_decline_threshold }}" min="10" max="50" step="5"
+                                       oninput="updateRangeValue(this, 'performanceThresholdValue')">
+                                <span id="performanceThresholdValue" class="range-value">{{ settings.performance_decline_threshold }}%</span>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-label">Déséquilibre charge (%)</div>
+                                <div class="setting-description">
+                                    Écart de charge de travail déclenchant une alerte de rééquilibrage
+                                </div>
+                                <input type="range" name="workload_imbalance_threshold" class="range-input" 
+                                       value="{{ settings.workload_imbalance_threshold }}" min="15" max="60" step="5"
+                                       oninput="updateRangeValue(this, 'workloadThresholdValue')">
+                                <span id="workloadThresholdValue" class="range-value">{{ settings.workload_imbalance_threshold }}%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-bell me-2"></i>Notifications</h5>
+                        </div>
+                        
+                        <div class="settings-section">
+                            <div class="setting-item">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="enable_alerts" 
+                                           {% if settings.enable_alerts %}checked{% endif %}>
+                                    <label class="form-check-label setting-label">
+                                        Activer les alertes automatiques
+                                    </label>
+                                </div>
+                                <div class="setting-description">
+                                    Envoie des notifications lorsque les seuils d'alerte sont dépassés
+                                </div>
+                            </div>
+
+                            <div class="setting-item">
+                                <div class="setting-label">Contact DPO/RH</div>
+                                <div class="setting-description">
+                                    Adresse email pour les notifications critiques
+                                </div>
+                                <input type="email" name="hr_contact_email" class="form-control" 
+                                       value="{{ settings.hr_contact_email|default:'' }}" 
+                                       placeholder="rh@entreprise.com">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aperçu de la configuration -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="card settings-card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-eye me-2"></i>Aperçu Configuration Actuelle</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-4">
+                                    <h6>Sécurité</h6>
+                                    <ul class="list-unstyled">
+                                        <li>
+                                            <strong>Anonymisation:</strong> 
+                                            <span class="badge bg-info">{{ settings.get_anonymization_level_display }}</span>
+                                        </li>
+                                        <li>
+                                            <strong>Rétention:</strong> {{ settings.data_retention_days }} jours
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6>Calculs</h6>
+                                    <ul class="list-unstyled">
+                                        <li>
+                                            <strong>Métriques:</strong> {{ settings.get_metrics_calculation_frequency_display }}
+                                        </li>
+                                        <li>
+                                            <strong>Burnout:</strong> Tous les {{ settings.burnout_assessment_frequency }} jours
+                                        </li>
+                                    </ul>
+                                </div>
+                                <div class="col-md-4">
+                                    <h6>Alertes</h6>
+                                    <ul class="list-unstyled">
+                                        <li>
+                                            <strong>Status:</strong> 
+                                            <span class="config-status {% if settings.enable_alerts %}status-active{% else %}status-inactive{% endif %}">
+                                                {% if settings.enable_alerts %}Activées{% else %}Désactivées{% endif %}
+                                            </span>
+                                        </li>
+                                        <li>
+                                            <strong>Seuils:</strong> 
+                                            Burnout {{ settings.burnout_risk_threshold }}%, 
+                                            Performance {{ settings.performance_decline_threshold }}%
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Informations légales -->
+            <div class="row mt-4">
+                <div class="col-12">
+                    <div class="alert alert-info">
+                        <h6><i class="fas fa-info-circle me-2"></i>Informations Légales</h6>
+                        <p class="mb-0">
+                            Cette configuration respecte les exigences RGPD. Les données sont anonymisées selon le niveau choisi.
+                            Les analyses sont effectuées sur des données agrégées pour préserver la confidentialité individuelle.
+                            Consultez votre DPO pour toute question sur la conformité.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </form>
+    {% endif %}
+</div>
+
+<!-- Modal de confirmation -->
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmer les modifications</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Êtes-vous sûr de vouloir sauvegarder ces paramètres ?</p>
+                <p class="text-warning">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    Les modifications prendront effet immédiatement et affecteront les prochains calculs.
+                </p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-success" onclick="confirmSave()">Confirmer</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function updateRangeValue(input, targetId) {
+    const target = document.getElementById(targetId);
+    let value = input.value;
+    
+    if (input.name === 'burnout_assessment_frequency') {
+        target.textContent = value + ' jours';
+    } else {
+        target.textContent = value + '%';
+    }
+}
+
+function saveSettings() {
+    // Afficher modal de confirmation
+    const modal = new bootstrap.Modal(document.getElementById('confirmModal'));
+    modal.show();
+}
+
+function confirmSave() {
+    const form = document.getElementById('settingsForm');
+    const formData = new FormData(form);
+    
+    // Ajouter le token CSRF
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    
+    fetch(window.location.href, {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAlert('success', 'Configuration sauvegardée avec succès');
+            // Fermer le modal
+            bootstrap.Modal.getInstance(document.getElementById('confirmModal')).hide();
+        } else {
+            showAlert('danger', 'Erreur: ' + data.error);
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        showAlert('danger', 'Erreur de communication avec le serveur');
+    });
+}
+
+function resetToDefaults() {
+    if (confirm('Êtes-vous sûr de vouloir restaurer les paramètres par défaut ?')) {
+        // Valeurs par défaut
+        document.querySelector('[name="anonymization_level"]').value = 'advanced';
+        document.querySelector('[name="metrics_calculation_frequency"]').value = 'weekly';
+        document.querySelector('[name="burnout_assessment_frequency"]').value = '30';
+        document.querySelector('[name="burnout_risk_threshold"]').value = '70';
+        document.querySelector('[name="performance_decline_threshold"]').value = '20';
+        document.querySelector('[name="workload_imbalance_threshold"]').value = '30';
+        document.querySelector('[name="enable_alerts"]').checked = true;
+        document.querySelector('[name="data_retention_days"]').value = '730';
+        document.querySelector('[name="hr_contact_email"]').value = '';
+        
+        // Mettre à jour les affichages des ranges
+        updateRangeValue(document.querySelector('[name="burnout_assessment_frequency"]'), 'burnoutFreqValue');
+        updateRangeValue(document.querySelector('[name="burnout_risk_threshold"]'), 'burnoutThresholdValue');
+        updateRangeValue(document.querySelector('[name="performance_decline_threshold"]'), 'performanceThresholdValue');
+        updateRangeValue(document.querySelector('[name="workload_imbalance_threshold"]'), 'workloadThresholdValue');
+        
+        showAlert('info', 'Paramètres restaurés aux valeurs par défaut. N\'oubliez pas de sauvegarder.');
+    }
+}
+
+function showAlert(type, message) {
+    const alertDiv = document.createElement('div');
+    alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+    alertDiv.innerHTML = `
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    // Insérer en haut du contenu
+    const container = document.querySelector('.container-fluid');
+    container.insertBefore(alertDiv, container.firstChild);
+    
+    // Auto-dismiss après 5 secondes
+    setTimeout(() => {
+        if (alertDiv.parentNode) {
+            alertDiv.remove();
+        }
+    }, 5000);
+}
+
+// Initialiser les valeurs des ranges au chargement
+document.addEventListener('DOMContentLoaded', function() {
+    updateRangeValue(document.querySelector('[name="burnout_assessment_frequency"]'), 'burnoutFreqValue');
+    updateRangeValue(document.querySelector('[name="burnout_risk_threshold"]'), 'burnoutThresholdValue');
+    updateRangeValue(document.querySelector('[name="performance_decline_threshold"]'), 'performanceThresholdValue');
+    updateRangeValue(document.querySelector('[name="workload_imbalance_threshold"]'), 'workloadThresholdValue');
+});
+</script>
+{% endblock %}

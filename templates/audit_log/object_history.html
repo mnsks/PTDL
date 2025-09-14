@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Historique - {{ content_type.model|title }} #{{ object_id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h4>
+                        <i class="fas fa-history"></i> 
+                        Historique - {{ content_type.model|title }} #{{ object_id }}
+                    </h4>
+                    <div>
+                        {% if object %}
+                            <span class="badge badge-info">{{ object }}</span>
+                        {% endif %}
+                        <a href="{% url 'audit_log:list' %}" class="btn btn-secondary btn-sm">
+                            <i class="fas fa-arrow-left"></i> Retour au journal
+                        </a>
+                    </div>
+                </div>
+                
+                <div class="card-body">
+                    {% if object %}
+                        <div class="alert alert-info mb-4">
+                            <strong>Objet actuel :</strong> {{ object }}<br>
+                            <small class="text-muted">{{ content_type.app_label }}.{{ content_type.model }}</small>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="timeline">
+                        {% for entry in entries %}
+                        <div class="timeline-item mb-4">
+                            <div class="row">
+                                <div class="col-md-2 text-right">
+                                    <small class="text-muted">
+                                        {{ entry.created_at|date:"d/m/Y" }}<br>
+                                        {{ entry.created_at|date:"H:i:s" }}
+                                    </small>
+                                </div>
+                                <div class="col-md-1 text-center">
+                                    <div class="timeline-marker">
+                                        {% if entry.action == 'CREATE' %}
+                                            <i class="fas fa-plus-circle text-success"></i>
+                                        {% elif entry.action == 'UPDATE' %}
+                                            <i class="fas fa-edit text-warning"></i>
+                                        {% elif entry.action == 'DELETE' %}
+                                            <i class="fas fa-trash text-danger"></i>
+                                        {% elif entry.action == 'STATUS' %}
+                                            <i class="fas fa-exchange-alt text-info"></i>
+                                        {% elif entry.action == 'APPROVAL' %}
+                                            <i class="fas fa-check-circle text-primary"></i>
+                                        {% else %}
+                                            <i class="fas fa-circle text-secondary"></i>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                                <div class="col-md-9">
+                                    <div class="card border-left-{% if entry.action == 'CREATE' %}success{% elif entry.action == 'UPDATE' %}warning{% elif entry.action == 'DELETE' %}danger{% elif entry.action == 'STATUS' %}info{% else %}secondary{% endif %}">
+                                        <div class="card-body py-2">
+                                            <div class="d-flex justify-content-between align-items-start">
+                                                <div>
+                                                    <h6 class="mb-1">
+                                                        <span class="badge badge-{% if entry.action == 'CREATE' %}success{% elif entry.action == 'UPDATE' %}warning{% elif entry.action == 'DELETE' %}danger{% elif entry.action == 'STATUS' %}info{% else %}secondary{% endif %}">
+                                                            {{ entry.get_action_display }}
+                                                        </span>
+                                                        {{ entry.message }}
+                                                    </h6>
+                                                    <p class="mb-1">
+                                                        {% if entry.actor %}
+                                                            <i class="fas fa-user"></i> {{ entry.actor.get_full_name|default:entry.actor.username }}
+                                                        {% else %}
+                                                            <em class="text-muted"><i class="fas fa-cog"></i> Système</em>
+                                                        {% endif %}
+                                                        {% if entry.request_id %}
+                                                            <small class="text-muted ml-2">ID: {{ entry.request_id }}</small>
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                            </div>
+                                            
+                                            {% if entry.changes %}
+                                                <div class="mt-2">
+                                                    <button class="btn btn-sm btn-outline-secondary" type="button" 
+                                                            data-toggle="collapse" data-target="#changes-{{ entry.id }}">
+                                                        <i class="fas fa-eye"></i> Voir les modifications
+                                                    </button>
+                                                    <div class="collapse mt-2" id="changes-{{ entry.id }}">
+                                                        <div class="bg-light p-3 rounded">
+                                                            {% for field, change in entry.changes.items %}
+                                                                <div class="mb-2">
+                                                                    <strong>{{ field|title }} :</strong>
+                                                                    {% if change.old and change.new %}
+                                                                        <br>
+                                                                        <span class="text-muted">
+                                                                            <del>{{ change.old }}</del>
+                                                                        </span>
+                                                                        →
+                                                                        <span class="text-success">
+                                                                            <strong>{{ change.new }}</strong>
+                                                                        </span>
+                                                                    {% elif change.new %}
+                                                                        <span class="text-success">{{ change.new }}</span>
+                                                                    {% elif change.old %}
+                                                                        <span class="text-muted"><del>{{ change.old }}</del></span>
+                                                                    {% else %}
+                                                                        <code>{{ change }}</code>
+                                                                    {% endif %}
+                                                                </div>
+                                                            {% endfor %}
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-inbox fa-3x mb-3"></i>
+                            <h5>Aucun historique trouvé</h5>
+                            <p>Cet objet n'a pas d'entrées d'audit enregistrées.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <!-- Pagination -->
+                    {% if page_obj.has_other_pages %}
+                    <nav aria-label="Navigation historique" class="mt-4">
+                        <ul class="pagination justify-content-center">
+                            {% if page_obj.has_previous %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page=1">
+                                        <i class="fas fa-angle-double-left"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
+                                        <i class="fas fa-angle-left"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                            
+                            <li class="page-item active">
+                                <span class="page-link">
+                                    Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}
+                                </span>
+                            </li>
+                            
+                            {% if page_obj.has_next %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
+                                        <i class="fas fa-angle-right"></i>
+                                    </a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
+                                        <i class="fas fa-angle-double-right"></i>
+                                    </a>
+                                </li>
+                            {% endif %}
+                        </ul>
+                    </nav>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.timeline-marker {
+    font-size: 1.2em;
+    position: relative;
+}
+
+.timeline-marker::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 30px;
+    width: 2px;
+    height: 60px;
+    background-color: #dee2e6;
+    transform: translateX(-50%);
+}
+
+.timeline-item:last-child .timeline-marker::before {
+    display: none;
+}
+
+.border-left-success {
+    border-left: 4px solid #28a745 !important;
+}
+
+.border-left-warning {
+    border-left: 4px solid #ffc107 !important;
+}
+
+.border-left-danger {
+    border-left: 4px solid #dc3545 !important;
+}
+
+.border-left-info {
+    border-left: 4px solid #17a2b8 !important;
+}
+
+.border-left-secondary {
+    border-left: 4px solid #6c757d !important;
+}
+</style>
+{% endblock %}

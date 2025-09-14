@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Rapport RH Mensuel - {{ mois }}/{{ annee }}</title>
+    <style>
+        body { font-family: Arial, sans-serif; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+        th, td { border: 1px solid #ccc; padding: 8px; }
+        th { background: #f0f0f0; }
+    </style>
+</head>
+<body>
+    <h1>Rapport RH - Mois {{ mois }}/{{ annee }}</h1>
+    <h2>Scores et Primes Utilisateurs</h2>
+    <table>
+        <tr>
+            <th>Utilisateur</th>
+            <th>Score pondéré</th>
+            <th>Prime estimée</th>
+        </tr>
+        {% for uid, score in user_scores.items %}
+        <tr>
+            <td>
+            {% for user in users %}
+                {% if user.id == uid %}{{ user.username }}{% endif %}
+            {% endfor %}
+            </td>
+            <td>{{ score.score_pondere }}</td>
+            <td>{{ score.prime }} €</td>
+        </tr>
+        {% endfor %}
+    </table>
+    <h2>Feedbacks reçus ce mois</h2>
+    <ul>
+        {% for feedback in feedbacks %}
+        <li>{{ feedback.target_user }} a reçu un feedback de {{ feedback.author }} : {{ feedback.comment }}</li>
+        {% empty %}
+        <li>Aucun feedback ce mois.</li>
+        {% endfor %}
+    </ul>
+    <h2>Métriques équipes</h2>
+    <table>
+        <tr>
+            <th>Équipe</th>
+            <th>Tâches terminées</th>
+            <th>Burnout risk</th>
+        </tr>
+        {% for eq in equipes %}
+        <tr>
+            <td>
+                {% with found=0 %}
+                {% for key, value in team_names.items %}
+                    {% if key == eq.team_hash %}{{ value }}{% widthratio 1 1 1 as found %}{% endif %}
+                {% endfor %}
+                {% if not found %}Équipe {{ eq.team_hash|slice:":8" }}{% endif %}
+                {% endwith %}
+            </td>
+            <td>{{ eq.tasks_completed }}</td>
+            <td>{{ eq.burnout_risk_score|floatformat:2 }} %</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="3">Aucune donnée équipe ce mois.</td></tr>
+        {% endfor %}
+    </table>
+</body>
+</html>

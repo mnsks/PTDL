@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Mes tâches à valider</h2>
+  <div class="card p-3 shadow-sm mb-3">
+    <p>Liste des tâches où vous êtes validateur et qui sont en attente de validation.</p>
+  </div>
+  <table class="table table-bordered table-hover">
+    <thead class="table-light">
+      <tr>
+        <th>Titre</th>
+        <th>Projet</th>
+        <th>Créée par</th>
+        <th>Date création</th>
+        <th>Priorité</th>
+        <th>Statut</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for task in tasks %}
+      <tr>
+        <td><a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a></td>
+        <td>{{ task.project.name|default:'-' }}</td>
+        <td>{{ task.created_by.get_full_name|default:task.created_by.username }}</td>
+        <td>{{ task.created_at|date:'d/m/Y H:i' }}</td>
+        <td><span class="badge bg-secondary">{{ task.get_priority_display }}</span></td>
+        <td><span class="badge bg-info text-dark">{{ task.get_status_display }}</span></td>
+        <td>
+          <a href="{% url 'tasks:task_detail' task.pk %}" class="btn btn-outline-primary btn-sm">Voir</a>
+        </td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="7" class="text-center text-muted">Aucune tâche à valider.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

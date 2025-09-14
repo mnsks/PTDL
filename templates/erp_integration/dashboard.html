@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-2">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">{{ title }}</h4>
+        <span class="badge bg-primary">{{ connections.count }} Connexion{{ connections.count|pluralize }}</span>
+      </div>
+      
+      <div class="alert alert-info">
+        <i class="fas fa-link"></i>
+        <strong>ERP Integration:</strong> {{ description }}
+      </div>
+      
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-plug text-primary"></i>
+                Connexions
+              </h6>
+              <p class="card-text small">Gérer les connexions ERP</p>
+              <a href="{% url 'erp_integration:connections' %}" class="btn btn-primary btn-sm">Gérer</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-sync text-success"></i>
+                Synchronisation
+              </h6>
+              <p class="card-text small">Synchroniser les données</p>
+              <a href="{% url 'erp_integration:sync' %}" class="btn btn-success btn-sm">Sync</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-map text-warning"></i>
+                Mappages
+              </h6>
+              <p class="card-text small">Configuration des mappages</p>
+              <a href="{% url 'erp_integration:mappings' %}" class="btn btn-warning btn-sm">Config</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-3">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-history text-secondary"></i>
+                Logs
+              </h6>
+              <p class="card-text small">Historique des syncs</p>
+              <a href="{% url 'erp_integration:logs' %}" class="btn btn-secondary btn-sm">Voir</a>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      {% if recent_logs %}
+      <div class="card">
+        <div class="card-header">
+          <h6 class="mb-0">Dernières Synchronisations</h6>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-sm mb-0">
+              <thead>
+                <tr>
+                  <th>Connexion</th>
+                  <th>Statut</th>
+                  <th>Date</th>
+                  <th>Détails</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for log in recent_logs %}
+                <tr>
+                  <td>{{ log.connection.name }}</td>
+                  <td>
+                    <span class="badge bg-{% if log.status == 'SUCCESS' %}success{% elif log.status == 'ERROR' %}danger{% else %}warning{% endif %}">
+                      {{ log.status }}
+                    </span>
+                  </td>
+                  <td>{{ log.created_at|date:"d/m/Y H:i" }}</td>
+                  <td class="small">{{ log.message|truncatechars:50 }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

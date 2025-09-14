@@ -1,0 +1,48 @@
+[
+  {
+    "model": "users.userprofile",
+    "pk": 1,
+    "fields": {
+      "user": 1,
+      "role": "ADMIN",
+      "team": 1,
+      "is_active": true
+    }
+  },
+  {
+    "model": "users.userprofile",
+    "pk": 2,
+    "fields": {
+      "user": 2,
+      "role": "LEAD",
+      "team": 1,
+      "is_active": true
+    }
+  },
+  {
+    "model": "users.userprofile",
+    "pk": 3,
+    "fields": {
+      "user": 3,
+      "role": "MEMBER",
+      "team": 2,
+      "is_active": true
+    }
+  },
+  {
+    "model": "users.team",
+    "pk": 1,
+    "fields": {
+      "name": "Développement",
+      "description": "Équipe de développement logiciel"
+    }
+  },
+  {
+    "model": "users.team",
+    "pk": 2,
+    "fields": {
+      "name": "Support",
+      "description": "Équipe support technique"
+    }
+  }
+]

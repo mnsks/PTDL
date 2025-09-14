@@ -1,0 +1,74 @@
+[
+{"model": "auth.user", "pk": 1, "fields": {"username": "alice", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": true, "is_staff": true, "is_active": true, "email": "alice@example.com", "date_joined": "2025-08-15T09:00:00Z"}},
+{"model": "auth.user", "pk": 2, "fields": {"username": "bob", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": true, "is_active": true, "email": "bob@example.com", "date_joined": "2025-08-16T09:00:00Z"}},
+{"model": "auth.user", "pk": 3, "fields": {"username": "carol", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "carol@example.com", "date_joined": "2025-08-17T09:00:00Z"}},
+{"model": "auth.user", "pk": 4, "fields": {"username": "dan", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "dan@example.com", "date_joined": "2025-08-18T09:00:00Z"}},
+{"model": "auth.user", "pk": 5, "fields": {"username": "eve", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "eve@example.com", "date_joined": "2025-08-19T09:00:00Z"}},
+{"model": "auth.user", "pk": 6, "fields": {"username": "frank", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "frank@example.com", "date_joined": "2025-08-20T09:00:00Z"}},
+{"model": "auth.user", "pk": 7, "fields": {"username": "grace", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "grace@example.com", "date_joined": "2025-08-21T09:00:00Z"}},
+{"model": "auth.user", "pk": 8, "fields": {"username": "heidi", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "heidi@example.com", "date_joined": "2025-08-22T09:00:00Z"}},
+{"model": "auth.user", "pk": 9, "fields": {"username": "ivan", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "ivan@example.com", "date_joined": "2025-08-23T09:00:00Z"}},
+{"model": "auth.user", "pk": 10, "fields": {"username": "judy", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "judy@example.com", "date_joined": "2025-08-24T09:00:00Z"}},
+
+{"model": "users.team", "pk": 1, "fields": {"name": "DevOps", "lead": 1, "created_at": "2025-08-15T09:00:00Z"}},
+{"model": "users.team", "pk": 2, "fields": {"name": "Data Science", "lead": 2, "created_at": "2025-08-16T09:00:00Z"}},
+{"model": "users.team", "pk": 3, "fields": {"name": "Product", "lead": 3, "created_at": "2025-08-17T09:00:00Z"}},
+
+{"model": "users.skilltag", "pk": 1, "fields": {"name": "Python", "category": "Dev"}},
+{"model": "users.skilltag", "pk": 2, "fields": {"name": "Django", "category": "Dev"}},
+{"model": "users.skilltag", "pk": 3, "fields": {"name": "Machine Learning", "category": "Data"}},
+{"model": "users.skilltag", "pk": 4, "fields": {"name": "Gestion de projet", "category": "Management"}},
+{"model": "users.skilltag", "pk": 5, "fields": {"name": "UI/UX", "category": "Product"}},
+
+{"model": "users.userprofile", "pk": 1, "fields": {"user": 1, "team": 1, "role": "ADMIN", "skills": [1,2]}},
+{"model": "users.userprofile", "pk": 2, "fields": {"user": 2, "team": 1, "role": "LEAD", "skills": [1,2,3]}},
+{"model": "users.userprofile", "pk": 3, "fields": {"user": 3, "team": 2, "role": "MEMBER", "skills": [3]}},
+{"model": "users.userprofile", "pk": 4, "fields": {"user": 4, "team": 2, "role": "MEMBER", "skills": [3,4]}},
+{"model": "users.userprofile", "pk": 5, "fields": {"user": 5, "team": 3, "role": "MEMBER", "skills": [5]}},
+
+{"model": "tasks.label", "pk": 1, "fields": {"name": "Urgent", "color": "#dc3545"}},
+{"model": "tasks.label", "pk": 2, "fields": {"name": "Amélioration", "color": "#ffc107"}},
+{"model": "tasks.label", "pk": 3, "fields": {"name": "Documentation", "color": "#007bff"}},
+
+{"model": "tasks.project", "pk": 1, "fields": {"name": "Plateforme IA", "description": "Outils collaboratifs et IA pour gestion de projet.", "owner": 1, "team": 1, "start_date": "2025-08-20", "end_date": "2025-09-30", "status": "active", "percent_complete": 65.0, "risk_level": "normal", "external_ref": "PRJ-001", "created_at": "2025-08-20T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+{"model": "tasks.project", "pk": 2, "fields": {"name": "API Public", "description": "Développement de l’API publique.", "owner": 2, "team": 1, "start_date": "2025-08-22", "end_date": "2025-09-15", "status": "active", "percent_complete": 40.0, "risk_level": "normal", "external_ref": "PRJ-002", "created_at": "2025-08-22T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+{"model": "tasks.project", "pk": 3, "fields": {"name": "Data Science PoC", "description": "Prototype IA prédictive.", "owner": 3, "team": 2, "start_date": "2025-08-25", "end_date": "2025-09-20", "status": "active", "percent_complete": 25.0, "risk_level": "high", "external_ref": "PRJ-003", "created_at": "2025-08-25T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+{"model": "tasks.project", "pk": 4, "fields": {"name": "Refonte UX", "description": "Modernisation de l’interface.", "owner": 5, "team": 3, "start_date": "2025-08-27", "end_date": "2025-09-25", "status": "active", "percent_complete": 55.0, "risk_level": "normal", "external_ref": "PRJ-004", "created_at": "2025-08-27T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+{"model": "tasks.project", "pk": 5, "fields": {"name": "Doc Technique", "description": "Documentation et guides internes.", "owner": 4, "team": 2, "start_date": "2025-08-29", "end_date": "2025-09-22", "status": "active", "percent_complete": 80.0, "risk_level": "normal", "external_ref": "PRJ-005", "created_at": "2025-08-29T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+
+{"model": "tasks.task", "pk": 1, "fields": {"project": 1, "title": "Configurer CI/CD", "priority": "HIGH", "type": "DEV", "status": "TODO", "created_at": "2025-08-20T11:00:00Z", "updated_at": "2025-09-01T09:00:00Z", "description": "Mise en place de l’intégration continue.", "due_date": "2025-09-05", "approval_status": "PENDING", "external_ref": "TASK-001"}},
+{"model": "tasks.task", "pk": 2, "fields": {"project": 1, "title": "Déployer sur Azure", "priority": "MED", "type": "OPS", "status": "INPR", "created_at": "2025-08-21T11:00:00Z", "updated_at": "2025-09-01T09:00:00Z", "description": "Déploiement automatisé sur cloud Azure.", "due_date": "2025-09-07", "approval_status": "APPROVED", "external_ref": "TASK-002"}},
+{"model": "tasks.task", "pk": 3, "fields": {"project": 2, "title": "Rédiger la doc API", "priority": "LOW", "type": "DOC", "status": "TODO", "created_at": "2025-08-22T11:00:00Z", "updated_at": "2025-09-01T09:00:00Z", "description": "Documentation OpenAPI Swagger.", "due_date": "2025-09-10", "approval_status": "PENDING", "external_ref": "TASK-003"}},
+{"model": "tasks.task", "pk": 4, "fields": {"project": 3, "title": "Préparer dataset ML", "priority": "HIGH", "type": "DATA", "status": "INPR", "created_at": "2025-08-25T11:00:00Z", "updated_at": "2025-09-01T09:00:00Z", "description": "Collecte et nettoyage des données.", "due_date": "2025-09-12", "approval_status": "APPROVED", "external_ref": "TASK-004"}},
+{"model": "tasks.task", "pk": 5, "fields": {"project": 4, "title": "Refonte page accueil", "priority": "MED", "type": "UI", "status": "TODO", "created_at": "2025-08-27T11:00:00Z", "updated_at": "2025-09-01T09:00:00Z", "description": "Nouvelle maquette Figma.", "due_date": "2025-09-15", "approval_status": "PENDING", "external_ref": "TASK-005"}},
+{"model": "tasks.task", "pk": 6, "fields": {"project": 5, "title": "Rédiger guide API", "priority": "LOW", "type": "DOC", "status": "TODO", "created_at": "2025-08-29T11:00:00Z", "updated_at": "2025-09-01T09:00:00Z", "description": "Rédaction du guide technique interne.", "due_date": "2025-09-20", "approval_status": "PENDING", "external_ref": "TASK-006"}},
+{"model": "tasks.task", "pk": 7, "fields": {"project": 5, "title": "Compléter FAQ", "priority": "MED", "type": "DOC", "status": "INPR", "created_at": "2025-08-30T11:00:00Z", "updated_at": "2025-09-01T09:00:00Z", "description": "Ajout de questions fréquentes.", "due_date": "2025-09-22", "approval_status": "APPROVED", "external_ref": "TASK-007"}},
+
+{"model": "tasks.taskdependency", "pk": 1, "fields": {"task": 2, "blocked_by": 1, "created_at": "2025-08-21T12:00:00Z"}},
+{"model": "tasks.taskdependency", "pk": 2, "fields": {"task": 4, "blocked_by": 2, "created_at": "2025-08-25T12:00:00Z"}},
+
+{"model": "tasks.taskassignee", "pk": 1, "fields": {"task": 1, "user": 1, "assigned_at": "2025-08-20T12:00:00Z"}},
+{"model": "tasks.taskassignee", "pk": 2, "fields": {"task": 2, "user": 2, "assigned_at": "2025-08-21T12:00:00Z"}},
+{"model": "tasks.taskassignee", "pk": 3, "fields": {"task": 3, "user": 3, "assigned_at": "2025-08-22T12:00:00Z"}},
+{"model": "tasks.taskassignee", "pk": 4, "fields": {"task": 4, "user": 4, "assigned_at": "2025-08-25T12:00:00Z"}},
+{"model": "tasks.taskassignee", "pk": 5, "fields": {"task": 5, "user": 5, "assigned_at": "2025-08-27T12:00:00Z"}},
+
+{"model": "feedback.taskfeedback", "pk": 1, "fields": {"task": 1, "author": 2, "target_user": 1, "rating": 5, "comment": "Excellent travail sur la CI/CD.", "feedback_type": "peer", "is_anonymous": false, "created_at": "2025-08-21T13:00:00Z"}},
+{"model": "feedback.taskfeedback", "pk": 2, "fields": {"task": 2, "author": 1, "target_user": 2, "rating": 4, "comment": "Bonne progression sur Azure.", "feedback_type": "manager", "is_anonymous": false, "created_at": "2025-08-22T13:00:00Z"}},
+{"model": "feedback.taskfeedback", "pk": 3, "fields": {"task": 3, "author": 3, "target_user": 3, "rating": 3, "comment": "Doc à compléter.", "feedback_type": "self", "is_anonymous": true, "created_at": "2025-08-23T13:00:00Z"}},
+
+{"model": "users.feedback", "pk": 1, "fields": {"target_user": 2, "author": 1, "comment": "Leadership exemplaire.", "created_at": "2025-08-21T14:00:00Z"}},
+{"model": "users.feedback", "pk": 2, "fields": {"target_user": 3, "author": 2, "comment": "Bon travail d'équipe.", "created_at": "2025-08-22T14:00:00Z"}},
+
+{"model": "notifications.notification", "pk": 1, "fields": {"user": 1, "verb": "assigned", "status": "unread", "created_at": "2025-08-21T15:00:00Z", "updated_at": "2025-08-21T15:00:00Z"}},
+{"model": "notifications.notification", "pk": 2, "fields": {"user": 2, "verb": "commented", "status": "unread", "created_at": "2025-08-22T15:00:00Z", "updated_at": "2025-08-22T15:00:00Z"}},
+
+{"model": "notifications.notificationpreference", "pk": 1, "fields": {"user": 1, "event_type": "task_assigned", "frequency": "INSTANT", "do_not_disturb": false, "severity_min": "normal"}},
+{"model": "notifications.notificationpreference", "pk": 2, "fields": {"user": 2, "event_type": "task_commented", "frequency": "DAILY", "do_not_disturb": false, "severity_min": "normal"}},
+
+{"model": "notifications.deliverylog", "pk": 1, "fields": {"notification": 1, "status": "sent", "created_at": "2025-08-21T15:05:00Z"}},
+{"model": "notifications.deliverylog", "pk": 2, "fields": {"notification": 2, "status": "failed", "created_at": "2025-08-22T15:05:00Z"}},
+
+{"model": "audit_log.auditentry", "pk": 1, "fields": {"actor": 1, "action": "CREATE", "content_type": 1, "object_id": 1, "message": "Création de la tâche CI/CD.", "created_at": "2025-08-20T11:05:00Z", "request_id": "REQ-001"}},
+{"model": "audit_log.auditentry", "pk": 2, "fields": {"actor": 2, "action": "UPDATE", "content_type": 1, "object_id": 2, "message": "Mise à jour de la tâche Azure.", "created_at": "2025-08-21T11:05:00Z", "request_id": "REQ-002"}}
+]

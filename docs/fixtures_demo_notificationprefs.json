@@ -1,0 +1,4 @@
+[
+  {"model": "notifications.notificationpreference", "pk": 1, "fields": {"user": 1, "event_type": "task_assigned", "channel": "IN_APP", "frequency": "INSTANT", "do_not_disturb": false, "severity_min": "normal"}},
+  {"model": "notifications.notificationpreference", "pk": 2, "fields": {"user": 2, "event_type": "task_commented", "channel": "EMAIL", "frequency": "DAILY", "do_not_disturb": false, "severity_min": "normal"}}
+]

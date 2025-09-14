@@ -1,0 +1,355 @@
+/* Navbar Enhanced Styles for PTDL */
+
+body {
+  box-sizing: border-box;
+}
+
+main.container {
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 10px;
+  padding-right: 10px;
+  box-sizing: border-box;
+}
+
+
+
+/* Navbar principale */
+.navbar {
+  transition: all 0.3s ease;
+  border-bottom: 3px solid rgba(255, 255, 255, 0.1);
+  overflow: visible;
+  width: 99.5%;
+  margin: 0 auto;
+  border-radius: 0 0 12px 12px;
+  z-index: 1050;
+  /* position: relative; supprimé pour dropdowns */
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.navbar .dropdown {
+  position: relative;
+}
+
+
+/* Supprimer la barre de défilement verticale */
+.navbar-collapse {
+  overflow: visible !important;
+  max-height: none !important;
+}
+
+.navbar-nav {
+  overflow: visible !important;
+}
+
+.navbar-nav .nav-item {
+  margin: 0 8px;
+}
+
+.navbar-nav .nav-link {
+  padding: 8px 16px;
+}
+
+/* Brand avec animation */
+.navbar-brand:hover {
+  transform: scale(1.05);
+  transition: transform 0.2s ease;
+}
+
+.navbar-brand i {
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.1); }
+  100% { transform: scale(1); }
+}
+
+/* Navigation links avec effets hover */
+.nav-link {
+  position: relative;
+  transition: all 0.3s ease;
+  border-radius: 8px;
+  margin: 0 2px;
+}
+
+.nav-link:hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  transform: translateY(-2px);
+}
+
+.nav-link::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ffc107, #28a745);
+  transition: all 0.3s ease;
+  transform: translateX(-50%);
+}
+
+.nav-link:hover::before {
+  width: 80%;
+}
+
+/* Dropdowns améliorés */
+.dropdown-menu {
+  border: none;
+  border-radius: 12px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+  background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+  padding: 8px;
+  margin-top: 8px;
+  animation: dropdownFadeIn 0.3s ease;
+  z-index: 1060 !important;
+  position: absolute !important;
+  overflow: hidden;
+}
+
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-item {
+  padding: 12px 16px;
+  color: #495057;
+  transition: all 0.2s ease;
+  border-radius: 8px;
+  margin: 2px 4px;
+  position: relative;
+  z-index: 1061;
+}
+
+.dropdown-item:hover {
+  background: linear-gradient(135deg, #007bff, #0056b3);
+  color: white;
+  transform: translateX(5px);
+  border-radius: 8px;
+  margin: 2px 4px;
+}
+
+.dropdown-item i {
+  width: 20px;
+  text-align: center;
+}
+
+/* Badge notifications */
+.badge {
+  animation: bounce 1s infinite;
+}
+
+@keyframes bounce {
+  0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+  40% { transform: translateY(-5px); }
+  60% { transform: translateY(-3px); }
+}
+
+/* Icônes colorées avec effets */
+.text-success { color: #28a745 !important; }
+.text-info { color: #17a2b8 !important; }
+.text-warning { color: #ffc107 !important; }
+.text-danger { color: #dc3545 !important; }
+.text-primary { color: #007bff !important; }
+.text-secondary { color: #6c757d !important; }
+
+/* Effets sur les icônes */
+.nav-link i, .dropdown-item i {
+  transition: all 0.2s ease;
+}
+
+.nav-link:hover i {
+  transform: scale(1.2);
+}
+
+.dropdown-item:hover i {
+  transform: rotate(10deg) scale(1.1);
+}
+
+/* User dropdown spécial */
+#userDropdown {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05));
+  border-radius: 25px;
+  padding: 8px 16px;
+}
+
+#userDropdown:hover {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0.1));
+}
+
+/* Navbar item dropdown */
+.nav-item.dropdown {
+  position: relative;
+  z-index: 1050;
+}
+
+/* Responsive améliorations */
+@media (max-width: 991.98px) {
+  .navbar {
+    margin: 0 10px;
+  }
+  
+  .navbar-nav {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 10px;
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  
+  .navbar-nav .nav-item {
+    margin: 8px 0;
+  }
+  
+  .nav-link {
+    margin: 5px 0;
+    padding: 12px 15px;
+  }
+  
+  .dropdown-menu {
+    background-color: rgba(255, 255, 255, 0.98);
+    margin-left: 20px;
+    border-left: 3px solid #007bff;
+    overflow: hidden !important;
+    position: absolute !important;
+    z-index: 1060 !important;
+    padding: 8px;
+  }
+  
+  .navbar-collapse {
+    overflow: visible !important;
+    max-height: none !important;
+    height: auto !important;
+  }
+  
+  .navbar-toggler {
+    border: none !important;
+    outline: none !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  .navbar {
+    margin: 0 5px;
+  }
+  
+  .navbar-nav .nav-item {
+    margin: 6px 0;
+  }
+  
+  .navbar-brand span {
+    font-size: 1.1rem;
+  }
+  
+  .nav-link span {
+    font-size: 0.9rem;
+  }
+  
+  .dropdown-item {
+    padding: 10px 15px;
+    font-size: 0.9rem;
+  }
+}
+
+/* Indicateurs de rôle */
+.badge.bg-secondary {
+  background: linear-gradient(135deg, #6c757d, #495057) !important;
+  border-radius: 12px;
+  font-size: 0.7rem;
+  padding: 4px 8px;
+}
+
+/* Séparateurs stylisés */
+.dropdown-divider {
+  border-color: rgba(0, 123, 255, 0.2);
+  margin: 8px 0;
+}
+
+/* Header dropdown avec style */
+.dropdown-header {
+  background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+  border-radius: 8px;
+  margin: 8px;
+  padding: 12px;
+  font-weight: 600;
+}
+
+/* Effets de focus pour l'accessibilité */
+.nav-link:focus,
+.dropdown-item:focus {
+  outline: 2px solid #ffc107;
+  outline-offset: 2px;
+}
+
+/* Animation d'entrée pour la navbar */
+.navbar {
+  animation: slideInDown 0.5s ease-out;
+}
+
+@keyframes slideInDown {
+  from {
+    transform: translateY(-100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Styles pour les badges de notification */
+.position-absolute.badge {
+  font-size: 0.6rem;
+  min-width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Amélioration du contraste pour l'accessibilité */
+.navbar-dark .navbar-nav .nav-link {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.navbar-dark .navbar-nav .nav-link:hover {
+  color: #fff;
+}
+
+/* Styles pour les sous-menus imbriqués */
+.dropdown-submenu {
+  position: relative;
+}
+
+.dropdown-submenu .dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -1px;
+  display: none;
+  position: absolute;
+}
+.dropdown-submenu .dropdown-menu.show {
+  display: block;
+}
+
+/* Indicateur visuel pour les menus avec sous-éléments */
+.dropdown-toggle::after {
+  transition: transform 0.2s ease;
+}
+
+.dropdown-toggle[aria-expanded="true"]::after {
+  transform: rotate(180deg);
+}

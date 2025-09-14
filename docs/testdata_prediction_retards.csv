@@ -1,0 +1,44 @@
+# Jeu de données de test – Prédiction des retards (Tâches & Projets)
+
+Ce fichier CSV simule un export de données issues des modèles Task, Project, User, Feedback, etc., prêt à être utilisé pour l’entraînement/test d’une pipeline ML.
+
+## Colonnes principales :
+- task_id : identifiant unique de la tâche
+- project_id : identifiant projet
+- title : titre de la tâche
+- created_at : date de création
+- due_date : date d’échéance
+- completed_at : date de clôture (vide si non terminée)
+- status : statut (TODO, INPR, DONE, LATE, etc.)
+- priority : priorité (LOW, MEDIUM, HIGH)
+- type : type de tâche (feature, bug, doc, etc.)
+- assignee : nom d’utilisateur principal
+- nb_assignees : nombre total d’assignés
+- nb_dependencies : nombre de dépendances
+- nb_status_changes : nombre de changements de statut
+- avg_feedback_rating : note moyenne des feedbacks
+- last_feedback_comment : dernier commentaire reçu
+- justification_retard : justification textuelle du retard
+- delay_days : nombre de jours de retard (cible, 0 si pas de retard)
+
+---
+
+```csv
+task_id,project_id,title,created_at,due_date,completed_at,status,priority,type,assignee,nb_assignees,nb_dependencies,nb_status_changes,avg_feedback_rating,last_feedback_comment,justification_retard,delay_days
+1,101,"Développer API v1","2025-01-10","2025-01-20","2025-01-22","DONE","HIGH","feature","alice",2,1,3,4.5,"Bon travail","Retard dû à dépendances externes",2
+2,101,"Corriger bug login","2025-01-12","2025-01-15","2025-01-14","DONE","MEDIUM","bug","bob",1,0,2,5,"Rapide et efficace","",0
+3,102,"Rédiger documentation","2025-01-05","2025-01-10","2025-01-12","DONE","LOW","doc","carol",1,0,1,4,"Bonne rédaction","Retard dû à surcharge",2
+4,103,"Design UI dashboard","2025-01-20","2025-01-30","2025-01-29","DONE","HIGH","feature","dave",3,2,4,4.7,"Design validé","",0
+5,104,"Migration base de données","2025-02-01","2025-02-10","2025-02-15","DONE","HIGH","infra","eve",2,1,5,4.2,"Migration ok","Problème de disponibilité serveur",5
+6,101,"Tests automatisés","2025-01-18","2025-01-25","","INPR","MEDIUM","test","alice",2,1,2,4.0,"En cours","",0
+7,105,"Analyse besoins client","2025-02-05","2025-02-15","2025-02-16","DONE","MEDIUM","analyse","bob",1,0,2,4.8,"Analyse complète","Retard mineur de validation",1
+8,106,"Déploiement production","2025-02-10","2025-02-20","2025-02-22","DONE","HIGH","release","carol",2,1,3,4.5,"Déploiement réussi","Retard dû à bug critique",2
+9,107,"Formation utilisateurs","2025-02-15","2025-02-18","2025-02-18","DONE","LOW","formation","dave",1,0,1,5,"Formation ok","",0
+10,108,"Refonte sécurité","2025-02-01","2025-02-12","","TODO","HIGH","security","eve",2,2,0,0,"","",0
+```
+
+---
+
+**Utilisation :**
+- Ce jeu de données couvre divers scénarios (tâches en retard, à l’heure, en cours, différents types/priorités, justifications variées).
+- À adapter selon vos propres modèles et besoins réels.

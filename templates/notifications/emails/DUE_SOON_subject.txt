@@ -1,0 +1,1 @@
+[PTDL] Échéance proche: {{ notif.payload.task_title|default:"Tâche" }} ({{ notif.payload.due_date|default:"?" }})

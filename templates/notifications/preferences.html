@@ -1,0 +1,82 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Préférences de notification{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-bell"></i> Préférences de notification</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            Configurez vos préférences pour recevoir les notifications par email et/ou dans l'application.
+                        </div>
+                        
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Type d'événement</th>
+                                        <th class="text-center">Email</th>
+                                        <th class="text-center">Application</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for pref in preferences %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ pref.display_name }}</strong>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="form-check">
+                                                <input class="form-check-input" 
+                                                       type="checkbox" 
+                                                       name="{{ pref.event_type }}_email"
+                                                       id="{{ pref.event_type }}_email"
+                                                       {% if pref.email_enabled %}checked{% endif %}>
+                                                <label class="form-check-label" for="{{ pref.event_type }}_email">
+                                                    <i class="fas fa-envelope"></i>
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="form-check">
+                                                <input class="form-check-input" 
+                                                       type="checkbox" 
+                                                       name="{{ pref.event_type }}_in_app"
+                                                       id="{{ pref.event_type }}_in_app"
+                                                       {% if pref.in_app_enabled %}checked{% endif %}>
+                                                <label class="form-check-label" for="{{ pref.event_type }}_in_app">
+                                                    <i class="fas fa-desktop"></i>
+                                                </label>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="d-flex justify-content-between">
+                            <a href="{% url 'notifications:list' %}" class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Retour aux notifications
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-save"></i> Enregistrer les préférences
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,132 @@
+{% extends "base.html" %}
+{% block title %}Nouvelle notification{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-8 mx-auto">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3 class="mb-0">Nouvelle notification</h3>
+                <a href="{% url 'notifications:list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Retour aux notifications
+                </a>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell"></i> Envoyer une notification
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="{{ form.recipient.id_for_label }}" class="form-label">
+                                    {{ form.recipient.label }}
+                                    <span class="text-danger">*</span>
+                                </label>
+                                {{ form.recipient }}
+                                {% if form.recipient.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.recipient.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-3 mb-3">
+                                <label for="{{ form.channel.id_for_label }}" class="form-label">
+                                    {{ form.channel.label }}
+                                </label>
+                                {{ form.channel }}
+                                {% if form.channel.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.channel.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="col-md-3 mb-3">
+                                <label for="{{ form.priority.id_for_label }}" class="form-label">
+                                    {{ form.priority.label }}
+                                </label>
+                                {{ form.priority }}
+                                {% if form.priority.errors %}
+                                    <div class="text-danger small mt-1">
+                                        {{ form.priority.errors.0 }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="{{ form.verb.id_for_label }}" class="form-label">
+                                {{ form.verb.label }}
+                                <span class="text-danger">*</span>
+                            </label>
+                            {{ form.verb }}
+                            {% if form.verb.errors %}
+                                <div class="text-danger small mt-1">
+                                    {{ form.verb.errors.0 }}
+                                </div>
+                            {% endif %}
+                            <div class="form-text">
+                                Saisissez le message que vous souhaitez envoyer au destinataire.
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle"></i>
+                            <strong>Information :</strong>
+                            <ul class="mb-0 mt-2">
+                                <li><strong>In-App :</strong> Notification visible dans l'interface utilisateur</li>
+                                <li><strong>Email :</strong> Notification envoyée par email (si configuré)</li>
+                                <li><strong>Priorité :</strong> Influence l'affichage et l'ordre des notifications</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-flex justify-content-end gap-2">
+                            <a href="{% url 'notifications:list' %}" class="btn btn-secondary">
+                                Annuler
+                            </a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Envoyer la notification
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="card mt-4">
+                <div class="card-header bg-light">
+                    <h6 class="mb-0">
+                        <i class="fas fa-lightbulb"></i> Conseils d'utilisation
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>Bonnes pratiques :</h6>
+                            <ul class="small">
+                                <li>Utilisez des messages clairs et concis</li>
+                                <li>Choisissez la priorité appropriée</li>
+                                <li>Préférez In-App pour les messages internes</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>Types de messages :</h6>
+                            <ul class="small">
+                                <li><strong>Normal :</strong> Information générale</li>
+                                <li><strong>High :</strong> Urgent ou important</li>
+                                <li><strong>Low :</strong> Information secondaire</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,12 @@
+[
+  {"model": "auth.user", "pk": 1, "fields": {"username": "alice", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": true, "is_staff": true, "is_active": true, "email": "alice@example.com", "date_joined": "2025-08-15T09:00:00Z"}},
+  {"model": "auth.user", "pk": 2, "fields": {"username": "bob", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": true, "is_active": true, "email": "bob@example.com", "date_joined": "2025-08-16T09:00:00Z"}},
+  {"model": "auth.user", "pk": 3, "fields": {"username": "carol", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "carol@example.com", "date_joined": "2025-08-17T09:00:00Z"}},
+  {"model": "auth.user", "pk": 4, "fields": {"username": "dan", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "dan@example.com", "date_joined": "2025-08-18T09:00:00Z"}},
+  {"model": "auth.user", "pk": 5, "fields": {"username": "eve", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "eve@example.com", "date_joined": "2025-08-19T09:00:00Z"}},
+  {"model": "auth.user", "pk": 6, "fields": {"username": "frank", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "frank@example.com", "date_joined": "2025-08-20T09:00:00Z"}},
+  {"model": "auth.user", "pk": 7, "fields": {"username": "grace", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "grace@example.com", "date_joined": "2025-08-21T09:00:00Z"}},
+  {"model": "auth.user", "pk": 8, "fields": {"username": "heidi", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "heidi@example.com", "date_joined": "2025-08-22T09:00:00Z"}},
+  {"model": "auth.user", "pk": 9, "fields": {"username": "ivan", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "ivan@example.com", "date_joined": "2025-08-23T09:00:00Z"}},
+  {"model": "auth.user", "pk": 10, "fields": {"username": "judy", "password": "pbkdf2_sha256$260000$demo$hash", "is_superuser": false, "is_staff": false, "is_active": true, "email": "judy@example.com", "date_joined": "2025-08-24T09:00:00Z"}}
+]

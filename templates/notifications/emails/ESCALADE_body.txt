@@ -1,0 +1,11 @@
+Rappel automatique :
+
+Vous avez une notification critique non lue depuis plus de 24h.
+
+Type : {{ notif.verb }}
+Détails : {{ notif.payload }}
+
+Merci de traiter cette notification dès que possible.
+
+--
+PTDL - Plateforme de Travail et de Développement Logiciel

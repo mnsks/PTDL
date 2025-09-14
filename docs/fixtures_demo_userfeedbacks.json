@@ -1,0 +1,4 @@
+[
+  {"model": "users.feedback", "pk": 1, "fields": {"target_user": 2, "author": 1, "score": 5, "comment": "Leadership exemplaire.", "created_at": "2025-08-21T14:00:00Z"}},
+  {"model": "users.feedback", "pk": 2, "fields": {"target_user": 3, "author": 2, "score": 4, "comment": "Bon travail d'équipe.", "created_at": "2025-08-22T14:00:00Z"}}
+]

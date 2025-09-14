@@ -1,0 +1,535 @@
+[
+  {
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+      "username": "admin",
+      "first_name": "Administrateur",
+      "last_name": "Système",
+      "email": "admin@ptdl.com",
+      "is_staff": true,
+      "is_active": true,
+      "is_superuser": true,
+      "date_joined": "2025-01-01T10:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+      "username": "marie.lead",
+      "first_name": "Marie",
+      "last_name": "Dupont",
+      "email": "marie.dupont@ptdl.com",
+      "is_staff": false,
+      "is_active": true,
+      "is_superuser": false,
+      "date_joined": "2025-01-02T09:00:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+      "username": "pierre.dev",
+      "first_name": "Pierre",
+      "last_name": "Martin",
+      "email": "pierre.martin@ptdl.com",
+      "is_staff": false,
+      "is_active": true,
+      "is_superuser": false,
+      "date_joined": "2025-01-02T09:15:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 4,
+    "fields": {
+      "username": "sophie.ux",
+      "first_name": "Sophie",
+      "last_name": "Bernard",
+      "email": "sophie.bernard@ptdl.com",
+      "is_staff": false,
+      "is_active": true,
+      "is_superuser": false,
+      "date_joined": "2025-01-02T09:30:00Z"
+    }
+  },
+  {
+    "model": "auth.user",
+    "pk": 5,
+    "fields": {
+      "username": "lucas.qa",
+      "first_name": "Lucas",
+      "last_name": "Moreau",
+      "email": "lucas.moreau@ptdl.com",
+      "is_staff": false,
+      "is_active": true,
+      "is_superuser": false,
+      "date_joined": "2025-01-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "users.team",
+    "pk": 1,
+    "fields": {
+      "name": "Équipe Développement",
+      "description": "Équipe principale de développement logiciel",
+      "lead": 2,
+      "created_at": "2025-01-02T09:00:00Z"
+    }
+  },
+  {
+    "model": "users.team",
+    "pk": 2,
+    "fields": {
+      "name": "Équipe QA",
+      "description": "Équipe qualité et tests",
+      "lead": 5,
+      "created_at": "2025-01-02T10:00:00Z"
+    }
+  },
+  {
+    "model": "users.userprofile",
+    "pk": 1,
+    "fields": {
+      "user": 1,
+      "role": "ADMIN",
+      "team": null,
+      "phone": "+33 1 23 45 67 89",
+      "bio": "Administrateur système responsable de la plateforme PTDL",
+      "avatar": "",
+      "date_of_birth": null,
+      "location": "Paris, France"
+    }
+  },
+  {
+    "model": "users.userprofile",
+    "pk": 2,
+    "fields": {
+      "user": 2,
+      "role": "LEAD",
+      "team": 1,
+      "phone": "+33 1 23 45 67 90",
+      "bio": "Chef d'équipe développement avec 8 ans d'expérience",
+      "avatar": "",
+      "date_of_birth": "1985-03-15",
+      "location": "Lyon, France"
+    }
+  },
+  {
+    "model": "users.userprofile",
+    "pk": 3,
+    "fields": {
+      "user": 3,
+      "role": "MEMBER",
+      "team": 1,
+      "phone": "+33 1 23 45 67 91",
+      "bio": "Développeur full-stack spécialisé en Django et React",
+      "avatar": "",
+      "date_of_birth": "1990-07-22",
+      "location": "Paris, France"
+    }
+  },
+  {
+    "model": "users.userprofile",
+    "pk": 4,
+    "fields": {
+      "user": 4,
+      "role": "MEMBER",
+      "team": 1,
+      "phone": "+33 1 23 45 67 92",
+      "bio": "Designer UX/UI passionnée par l'expérience utilisateur",
+      "avatar": "",
+      "date_of_birth": "1988-11-05",
+      "location": "Marseille, France"
+    }
+  },
+  {
+    "model": "users.userprofile",
+    "pk": 5,
+    "fields": {
+      "user": 5,
+      "role": "LEAD",
+      "team": 2,
+      "phone": "+33 1 23 45 67 93",
+      "bio": "Responsable QA avec expertise en tests automatisés",
+      "avatar": "",
+      "date_of_birth": "1987-09-12",
+      "location": "Toulouse, France"
+    }
+  },
+  {
+    "model": "users.skilltag",
+    "pk": 1,
+    "fields": {
+      "name": "Python",
+      "category": "Programming"
+    }
+  },
+  {
+    "model": "users.skilltag",
+    "pk": 2,
+    "fields": {
+      "name": "Django",
+      "category": "Framework"
+    }
+  },
+  {
+    "model": "users.skilltag",
+    "pk": 3,
+    "fields": {
+      "name": "JavaScript",
+      "category": "Programming"
+    }
+  },
+  {
+    "model": "users.skilltag",
+    "pk": 4,
+    "fields": {
+      "name": "React",
+      "category": "Framework"
+    }
+  },
+  {
+    "model": "users.skilltag",
+    "pk": 5,
+    "fields": {
+      "name": "UI/UX Design",
+      "category": "Design"
+    }
+  },
+  {
+    "model": "users.skilltag",
+    "pk": 6,
+    "fields": {
+      "name": "Test Automation",
+      "category": "Testing"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 1,
+    "fields": {
+      "title": "Mise en place de l'authentification utilisateur",
+      "description": "Implémenter le système d'authentification avec Django Auth et gestion des rôles",
+      "status": "DONE",
+      "priority": "HIGH",
+      "assigned_to": 3,
+      "created_by": 2,
+      "due_date": "2025-01-15T17:00:00Z",
+      "created_at": "2025-01-03T09:00:00Z",
+      "updated_at": "2025-01-10T16:30:00Z"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 2,
+    "fields": {
+      "title": "Design de l'interface utilisateur",
+      "description": "Créer les maquettes et prototypes pour l'interface principale de PTDL",
+      "status": "IN_PROGRESS",
+      "priority": "HIGH",
+      "assigned_to": 4,
+      "created_by": 2,
+      "due_date": "2025-01-20T17:00:00Z",
+      "created_at": "2025-01-03T10:00:00Z",
+      "updated_at": "2025-01-12T14:20:00Z"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 3,
+    "fields": {
+      "title": "Système de notifications",
+      "description": "Développer le système de notifications in-app et email avec escalade",
+      "status": "TODO",
+      "priority": "MEDIUM",
+      "assigned_to": 3,
+      "created_by": 2,
+      "due_date": "2025-01-25T17:00:00Z",
+      "created_at": "2025-01-05T11:00:00Z",
+      "updated_at": "2025-01-05T11:00:00Z"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 4,
+    "fields": {
+      "title": "Tests automatisés du module tâches",
+      "description": "Écrire les tests unitaires et d'intégration pour le module de gestion des tâches",
+      "status": "TODO",
+      "priority": "MEDIUM",
+      "assigned_to": 5,
+      "created_by": 2,
+      "due_date": "2025-01-30T17:00:00Z",
+      "created_at": "2025-01-06T09:30:00Z",
+      "updated_at": "2025-01-06T09:30:00Z"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 5,
+    "fields": {
+      "title": "Optimisation des performances",
+      "description": "Analyser et optimiser les requêtes de base de données pour améliorer les performances",
+      "status": "TODO",
+      "priority": "LOW",
+      "assigned_to": 3,
+      "created_by": 1,
+      "due_date": "2025-02-10T17:00:00Z",
+      "created_at": "2025-01-08T15:00:00Z",
+      "updated_at": "2025-01-08T15:00:00Z"
+    }
+  },
+  {
+    "model": "tasks.comment",
+    "pk": 1,
+    "fields": {
+      "task": 1,
+      "author": 3,
+      "content": "Authentification implémentée avec succès. Tests passés.",
+      "created_at": "2025-01-10T16:30:00Z"
+    }
+  },
+  {
+    "model": "tasks.comment",
+    "pk": 2,
+    "fields": {
+      "task": 2,
+      "author": 4,
+      "content": "Première version des maquettes terminée. En attente de validation.",
+      "created_at": "2025-01-12T14:20:00Z"
+    }
+  },
+  {
+    "model": "tasks.comment",
+    "pk": 3,
+    "fields": {
+      "task": 2,
+      "author": 2,
+      "content": "Maquettes validées. Vous pouvez passer à l'implémentation.",
+      "created_at": "2025-01-13T09:15:00Z"
+    }
+  },
+  {
+    "model": "tasks.evaluation",
+    "pk": 1,
+    "fields": {
+      "evaluator": 2,
+      "evaluated_member": 3,
+      "evaluated_team": null,
+      "score": 9,
+      "comment": "Excellent travail sur l'authentification. Code propre et bien documenté.",
+      "date": "2025-01-11T10:00:00Z",
+      "task": 1
+    }
+  },
+  {
+    "model": "tasks.evaluation",
+    "pk": 2,
+    "fields": {
+      "evaluator": 2,
+      "evaluated_member": 4,
+      "evaluated_team": null,
+      "score": 8,
+      "comment": "Très bon design, interface intuitive. Quelques ajustements mineurs à prévoir.",
+      "date": "2025-01-13T14:30:00Z",
+      "task": 2
+    }
+  },
+  {
+    "model": "tasks.evaluation",
+    "pk": 3,
+    "fields": {
+      "evaluator": 1,
+      "evaluated_member": null,
+      "evaluated_team": 1,
+      "score": 8,
+      "comment": "Bonne collaboration d'équipe. Respect des délais et qualité du travail.",
+      "date": "2025-01-14T16:00:00Z",
+      "task": null
+    }
+  },
+  {
+    "model": "notifications.notification",
+    "pk": 1,
+    "fields": {
+      "user": 3,
+      "verb": "task_assigned",
+      "channel": "IN_APP",
+      "status": "READ",
+      "priority": "NORMAL",
+      "object_id": 1,
+      "content_type": 8,
+      "payload": {
+        "task_title": "Mise en place de l'authentification utilisateur",
+        "assigner_name": "Marie Dupont"
+      },
+      "scheduled_at": "2025-01-03T09:00:00Z",
+      "sent_at": "2025-01-03T09:00:00Z",
+      "created_at": "2025-01-03T09:00:00Z"
+    }
+  },
+  {
+    "model": "notifications.notification",
+    "pk": 2,
+    "fields": {
+      "user": 4,
+      "verb": "task_assigned",
+      "channel": "EMAIL",
+      "status": "SENT",
+      "priority": "NORMAL",
+      "object_id": 2,
+      "content_type": 8,
+      "payload": {
+        "task_title": "Design de l'interface utilisateur",
+        "assigner_name": "Marie Dupont"
+      },
+      "scheduled_at": "2025-01-03T10:00:00Z",
+      "sent_at": "2025-01-03T10:05:00Z",
+      "created_at": "2025-01-03T10:00:00Z"
+    }
+  },
+  {
+    "model": "notifications.notification",
+    "pk": 3,
+    "fields": {
+      "user": 3,
+      "verb": "evaluation_received",
+      "channel": "IN_APP",
+      "status": "SENT",
+      "priority": "NORMAL",
+      "object_id": 1,
+      "content_type": 9,
+      "payload": {
+        "evaluator_name": "Marie Dupont",
+        "score": 9,
+        "task_title": "Mise en place de l'authentification utilisateur"
+      },
+      "scheduled_at": "2025-01-11T10:00:00Z",
+      "sent_at": "2025-01-11T10:00:00Z",
+      "created_at": "2025-01-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "notifications.notificationpreference",
+    "pk": 1,
+    "fields": {
+      "user": 3,
+      "event_type": "task_assigned",
+      "email_enabled": true,
+      "in_app_enabled": true
+    }
+  },
+  {
+    "model": "notifications.notificationpreference",
+    "pk": 2,
+    "fields": {
+      "user": 4,
+      "event_type": "task_assigned",
+      "email_enabled": true,
+      "in_app_enabled": false
+    }
+  },
+  {
+    "model": "notifications.notificationpreference",
+    "pk": 3,
+    "fields": {
+      "user": 5,
+      "event_type": "evaluation_received",
+      "email_enabled": false,
+      "in_app_enabled": true
+    }
+  },
+  {
+    "model": "audit_log.auditentry",
+    "pk": 1,
+    "fields": {
+      "actor": 2,
+      "action": "CREATE",
+      "content_type": 8,
+      "object_id": 1,
+      "changes": {},
+      "message": "Tâche 'Mise en place de l'authentification utilisateur' créée",
+      "request_id": "req_001",
+      "created_at": "2025-01-03T09:00:00Z"
+    }
+  },
+  {
+    "model": "audit_log.auditentry",
+    "pk": 2,
+    "fields": {
+      "actor": 3,
+      "action": "STATUS",
+      "content_type": 8,
+      "object_id": 1,
+      "changes": {
+        "status": {
+          "old": "TODO",
+          "new": "IN_PROGRESS"
+        }
+      },
+      "message": "Statut changé de TODO à IN_PROGRESS",
+      "request_id": "req_002",
+      "created_at": "2025-01-05T14:30:00Z"
+    }
+  },
+  {
+    "model": "audit_log.auditentry",
+    "pk": 3,
+    "fields": {
+      "actor": 3,
+      "action": "STATUS",
+      "content_type": 8,
+      "object_id": 1,
+      "changes": {
+        "status": {
+          "old": "IN_PROGRESS",
+          "new": "DONE"
+        }
+      },
+      "message": "Statut changé de IN_PROGRESS à DONE",
+      "request_id": "req_003",
+      "created_at": "2025-01-10T16:30:00Z"
+    }
+  },
+  {
+    "model": "audit_log.auditentry",
+    "pk": 4,
+    "fields": {
+      "actor": 2,
+      "action": "CREATE",
+      "content_type": 9,
+      "object_id": 1,
+      "changes": {},
+      "message": "Évaluation créée pour Pierre Martin",
+      "request_id": "req_004",
+      "created_at": "2025-01-11T10:00:00Z"
+    }
+  },
+  {
+    "model": "users.feedback",
+    "pk": 1,
+    "fields": {
+      "giver": 2,
+      "receiver": 3,
+      "content": "Excellent travail sur le module d'authentification. Votre approche méthodique et la qualité de votre code sont remarquables.",
+      "feedback_type": "POSITIVE",
+      "is_anonymous": false,
+      "created_at": "2025-01-11T11:00:00Z"
+    }
+  },
+  {
+    "model": "users.feedback",
+    "pk": 2,
+    "fields": {
+      "giver": 4,
+      "receiver": 3,
+      "content": "Merci pour ton aide sur l'intégration du design. Ta compréhension des besoins UX facilite beaucoup la collaboration.",
+      "feedback_type": "POSITIVE",
+      "is_anonymous": false,
+      "created_at": "2025-01-12T15:30:00Z"
+    }
+  }
+]

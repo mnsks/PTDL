@@ -1,0 +1,9 @@
+Bonjour {{ notif.user.first_name|default:notif.user.username }},
+
+Vous avez été assigné(e) à la tâche: "{{ notif.payload.task_title|default:"Tâche" }}".
+{% if notif.content_object %}Projet: {{ notif.content_object.project.name|default:"N/A" }}{% endif %}
+
+Ouvrir dans l'application: {{ request_scheme|default:"https" }}://{{ request_host|default:"localhost" }}/notifications/
+
+--
+PTDL

@@ -1,0 +1,259 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-2">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0 text-primary"><i class="bi bi-clipboard-data"></i> Détail de la tâche</h2>
+    <div class="d-flex gap-2">
+      <a href="{% url 'tasks:task_list' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Retour à la liste
+      </a>
+      <a href="{% url 'tasks:evaluation_create' %}?task={{ task.id }}" class="btn btn-info btn-sm">
+        <i class="bi bi-star"></i> Évaluer cette tâche
+      </a>
+      <a href="{% url 'feedback:create' %}?task={{ task.id }}" class="btn btn-success btn-sm">
+        <i class="bi bi-chat-dots"></i> Donner un feedback
+      </a>
+      {% if user_can_manage %}
+        <a href="{% url 'tasks:task_edit' task.pk %}" class="btn btn-warning btn-sm">
+          <i class="bi bi-pencil"></i> Modifier
+        </a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="card mb-3 shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title">{{ task.title }}</h5>
+      <p class="card-text"><strong>Projet :</strong> {{ task.project.name|default:'-' }}</p>
+      <p class="card-text"><strong>Description :</strong> {{ task.description|default:'Aucune' }}</p>
+      <p class="card-text"><strong>Priorité :</strong> <span class="badge bg-secondary">{{ task.get_priority_display }}</span></p>
+      <p class="card-text"><strong>Type :</strong> {{ task.get_type_display }}</p>
+      <p class="card-text"><strong>Statut :</strong> <span class="badge bg-info text-dark">{{ task.get_status_display }}</span></p>
+      <p class="card-text"><strong>Approbation :</strong> 
+        {% if task.approval_status == 'PENDING' %}
+          <span class="badge bg-warning text-dark">À valider</span>
+        {% elif task.approval_status == 'APPROVED' %}
+          <span class="badge bg-success">Validée</span>
+        {% elif task.approval_status == 'REJECTED' %}
+          <span class="badge bg-danger">Refusée</span>
+        {% else %}
+          <span class="badge bg-secondary">-</span>
+        {% endif %}
+      </p>
+      {% if user.is_authenticated and task.needs_approval and task.approval_status == 'PENDING' and task.validator == user %}
+        <div class="mb-2">
+          <form method="post" action="{% url 'tasks:task_approve' task.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success btn-sm">Valider</button>
+          </form>
+          <form method="post" action="{% url 'tasks:task_reject' task.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Refuser</button>
+          </form>
+        </div>
+      {% endif %}
+      <p class="card-text"><strong>Catégorie :</strong> {{ task.get_category_display }}</p>
+      <p class="card-text"><strong>Assignés :</strong> {% for assigned_user in task.assignees.all %}<span class="badge bg-light text-dark border me-1">{{ assigned_user.get_full_name|default:assigned_user.username }}</span>{% empty %}-{% endfor %}</p>
+      <p class="card-text"><strong>Labels :</strong> {% for label in task.labels.all %}<span class="badge" style="background:{{ label.color }}">{{ label.name }}</span>{% empty %}-{% endfor %}</p>
+      <p class="card-text"><strong>Échéance :</strong> {{ task.due_date|date:'d/m/Y'|default:'-' }}</p>
+      <p class="card-text"><strong>Créée par :</strong> {% if task.created_by %}{{ task.created_by.get_full_name|default:task.created_by.username }}{% else %}-{% endif %}</p>
+      <p class="card-text"><strong>Date de création :</strong> {{ task.created_at|date:'d/m/Y H:i' }}</p>
+      <p class="card-text"><strong>Validation requise :</strong> {{ task.needs_approval|yesno:"Oui,Non" }}</p>
+      <p class="card-text"><strong>Validateur :</strong> {% if task.validator %}{{ task.validator.get_full_name|default:task.validator.username }}{% else %}-{% endif %}</p>
+      <p class="card-text"><strong>Heures estimées :</strong> {{ task.estimated_hours|default:'-' }}</p>
+      <p class="card-text"><strong>Valeur métier :</strong> {{ task.business_value|default:'-' }}</p>
+      <p class="card-text"><strong>Niveau de risque :</strong> {{ task.risk_level|default:'-' }}</p>
+      <p class="card-text"><strong>Bloquée ?</strong> {{ task.is_blocked|yesno:"Oui,Non" }}</p>
+      <p class="card-text"><strong>Raison du blocage :</strong> {{ task.blocked_reason|default:'-' }}</p>
+      <p class="card-text"><strong>Récurrence :</strong> {{ task.is_recurring|yesno:"Oui,Non" }} {% if task.is_recurring %}({{ task.recurrence_rule }}){% endif %}</p>
+      <div class="mb-2">
+        <strong>Dépendances (graphe multi-niveaux interactif) :</strong>
+        <a href="{% url 'tasks:task_dependencies_edit' task.pk %}" class="btn btn-outline-secondary btn-sm ms-2">Éditer les dépendances</a>
+        <div id="task-graph" style="height: 350px; border: 1px solid #eee;"></div>
+        <noscript><p class="text-danger">Activez JavaScript pour voir le graphe des dépendances.</p></noscript>
+        <link href="https://unpkg.com/vis-network/styles/vis-network.min.css" rel="stylesheet" />
+        <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+        <script>
+          // Construction des données du graphe dépendances (fusionné)
+          const nodes = [
+            { id: {{ task.pk }}, label: "{{ task.title|escapejs }}", color: '#0d6efd' },
+            {% for dep in dependencies %}
+              { id: {{ dep.blocked_by.pk }}, label: "{{ dep.blocked_by.title|escapejs }}", color: '#ffc107' },
+            {% endfor %}
+            {% for dep in blocked_for %}
+              { id: {{ dep.task.pk }}, label: "{{ dep.task.title|escapejs }}", color: '#dc3545' },
+            {% endfor %}
+          ];
+          const edges = [
+            {% for dep in dependencies %}
+              { from: {{ dep.blocked_by.pk }}, to: {{ task.pk }}, arrows: 'to', color:'#ffc107' },
+            {% endfor %}
+            {% for dep in blocked_for %}
+              { from: {{ task.pk }}, to: {{ dep.task.pk }}, arrows: 'to', color:'#dc3545' },
+            {% endfor %}
+          ];
+          const container = document.getElementById('task-graph');
+          if(container) {
+            const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+            const options = {
+              layout: { hierarchical: false },
+              nodes: { shape: 'box', font: { multi: true } },
+              edges: { smooth: true },
+              interaction: { hover: true },
+              physics: { enabled: true, barnesHut: { gravitationalConstant: -4000 } }
+            };
+            new vis.Network(container, data, options);
+          }
+        </script>
+        <div class="mt-2">
+          <em>Affichage textuel pour accessibilité :</em>
+          <div class="d-flex flex-wrap gap-2 align-items-center">
+            {% if dependencies %}
+              <span class="text-muted">Bloquée par :</span>
+              {% for dep in dependencies %}
+                <a href="{% url 'tasks:task_detail' dep.blocked_by.pk %}" class="badge bg-warning text-dark text-decoration-none">{{ dep.blocked_by.title }}</a>
+              {% endfor %}
+            {% else %}
+              <span class="text-muted">Aucune dépendance.</span>
+            {% endif %}
+          </div>
+          <div class="d-flex flex-wrap gap-2 align-items-center mt-1">
+            {% if blocked_for %}
+              <span class="text-muted">Bloque :</span>
+              {% for dep in blocked_for %}
+                <a href="{% url 'tasks:task_detail' dep.task.pk %}" class="badge bg-danger text-white text-decoration-none">{{ dep.task.title }}</a>
+              {% endfor %}
+            {% else %}
+              <span class="text-muted">Ne bloque aucune tâche.</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <!-- Historique des modifications -->
+      <h6 class="mt-4">Historique des modifications</h6>
+      <div class="table-responsive">
+        <table class="table table-sm table-bordered align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Action</th>
+              <th>Utilisateur</th>
+              <th>Message</th>
+              <th>Détails</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for entry in audit_entries %}
+            <tr>
+              <td>{{ entry.created_at|date:'d/m/Y H:i' }}</td>
+              <td>
+                {% if entry.action == 'APPROVAL' %}
+                  <span class="badge bg-warning text-dark">Validation</span>
+                {% elif entry.action == 'STATUS' %}
+                  <span class="badge bg-info text-dark">Statut</span>
+                {% elif entry.action == 'CREATE' %}
+                  <span class="badge bg-success">Création</span>
+                {% elif entry.action == 'UPDATE' %}
+                  <span class="badge bg-primary">Modification</span>
+                {% elif entry.action == 'DELETE' %}
+                  <span class="badge bg-danger">Suppression</span>
+                {% else %}
+                  {{ entry.get_action_display }}
+                {% endif %}
+              </td>
+              <td>{% if entry.actor %}{{ entry.actor.get_full_name|default:entry.actor.username }}{% else %}-{% endif %}</td>
+              <td>
+                {% if entry.action == 'APPROVAL' %}
+                  <strong>{{ entry.message }}</strong>
+                  {% if entry.changes.approval_status == 'APPROVED' %}
+                    <span class="text-success ms-1">par {{ entry.actor.get_full_name|default:entry.actor.username }}</span>
+                  {% elif entry.changes.approval_status == 'REJECTED' %}
+                    <span class="text-danger ms-1">par {{ entry.actor.get_full_name|default:entry.actor.username }}</span>
+                  {% endif %}
+                {% else %}
+                  {{ entry.message|default:'-' }}
+                {% endif %}
+              </td>
+              <td>
+                {% if entry.changes %}
+                  <button class="btn btn-outline-info btn-sm" type="button" data-bs-toggle="collapse" data-bs-target="#changes-{{ entry.pk }}">Voir</button>
+                  <div class="collapse mt-1" id="changes-{{ entry.pk }}">
+                    <pre class="bg-light p-2 small">{{ entry.changes|safe }}</pre>
+                  </div>
+                {% else %}-{% endif %}
+              </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="5" class="text-center">Aucune modification enregistrée.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <!-- Fichiers joints -->
+      <h6 class="mt-4">Fichiers joints</h6>
+      <ul class="list-group list-group-flush mb-2">
+        {% for file in files %}
+        <li class="list-group-item d-flex justify-content-between align-items-center py-2 px-1">
+          <a href="{{ file.file.url }}" target="_blank">{{ file.file.name|cut:"/" }}</a>
+<small class="text-muted ms-2">{{ file.file.size|filesizeformat }} - {{ file.file.name|slice:'-3:'|upper }}</small>
+          <form method="post" action="{% url 'tasks:delete_file' task.pk file.pk %}" style="display:inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+          </form>
+        </li>
+        {% empty %}
+        <li class="list-group-item py-2 px-1 text-muted">Aucun fichier.</li>
+        {% endfor %}
+      </ul>
+      <form method="post" enctype="multipart/form-data" action="{% url 'tasks:upload_file' task.pk %}" class="d-flex gap-2 align-items-center">
+        {% csrf_token %}
+        {{ upload_form.file }}
+        <button type="submit" class="btn btn-primary btn-sm">Ajouter</button>
+      </form>
+      <div class="d-flex gap-2 mt-3">
+        <a href="{% url 'tasks:task_edit' task.pk %}" class="btn btn-outline-secondary btn-sm">Éditer</a>
+        <a href="{% url 'tasks:task_list' %}" class="btn btn-outline-primary btn-sm">Retour à la liste</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Feedback 360° -->
+  <div class="card mt-4 shadow-sm">
+    <div class="card-body">
+      <h5 class="card-title mb-3"><i class="bi bi-chat-left-dots"></i> Feedback 360°</h5>
+      {% if feedbacks %}
+      <div class="table-responsive">
+        <table class="table table-sm table-hover align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Date</th>
+              <th>Auteur</th>
+              <th>Cible</th>
+              <th>Type</th>
+              <th>Anonyme</th>
+              <th>Note</th>
+              <th>Commentaire</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for fb in feedbacks %}
+            <tr>
+              <td>{{ fb.created_at|date:'d/m/Y H:i' }}</td>
+              <td>{% if fb.is_anonymous %}<span class="text-muted fst-italic">Anonyme</span>{% else %}{{ fb.author.get_full_name|default:fb.author.username }}{% endif %}</td>
+              <td>{{ fb.target_user.get_full_name|default:fb.target_user.username }}</td>
+              <td>{{ fb.get_feedback_type_display }}</td>
+              <td>{% if fb.is_anonymous %}<span class="badge bg-secondary">Oui</span>{% else %}<span class="badge bg-success">Non</span>{% endif %}</td>
+              <td><span class="badge bg-primary">{{ fb.rating }}</span></td>
+              <td>{{ fb.comment|default:'-' }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="alert alert-info mb-0">Aucun feedback pour cette tâche.</div>
+      {% endif %}
+      <a href="{% url 'feedback:create' %}?task={{ task.pk }}&next={% url 'tasks:task_detail' task.pk %}" class="btn btn-outline-primary btn-sm mt-3"><i class="bi bi-plus-circle"></i> Donner un feedback</a>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+[
+  {"model": "tasks.label", "pk": 1, "fields": {"name": "Urgent", "color": "#dc3545"}},
+  {"model": "tasks.label", "pk": 2, "fields": {"name": "Amélioration", "color": "#ffc107"}},
+  {"model": "tasks.label", "pk": 3, "fields": {"name": "Documentation", "color": "#007bff"}},
+  {"model": "tasks.project", "pk": 1, "fields": {"name": "Plateforme IA", "description": "Outils collaboratifs et IA pour gestion de projet.", "owner": 1, "team": 1, "start_date": "2025-08-20", "end_date": "2025-09-30", "status": "active", "percent_complete": 65.0, "risk_level": "normal", "external_ref": "PRJ-001", "created_at": "2025-08-20T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+  {"model": "tasks.project", "pk": 2, "fields": {"name": "API Public", "description": "Développement de l’API publique.", "owner": 2, "team": 1, "start_date": "2025-08-22", "end_date": "2025-09-15", "status": "active", "percent_complete": 40.0, "risk_level": "normal", "external_ref": "PRJ-002", "created_at": "2025-08-22T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+  {"model": "tasks.project", "pk": 3, "fields": {"name": "Data Science PoC", "description": "Prototype IA prédictive.", "owner": 3, "team": 2, "start_date": "2025-08-25", "end_date": "2025-09-20", "status": "active", "percent_complete": 25.0, "risk_level": "high", "external_ref": "PRJ-003", "created_at": "2025-08-25T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+  {"model": "tasks.project", "pk": 4, "fields": {"name": "Refonte UX", "description": "Modernisation de l’interface.", "owner": 5, "team": 3, "start_date": "2025-08-27", "end_date": "2025-09-25", "status": "active", "percent_complete": 55.0, "risk_level": "normal", "external_ref": "PRJ-004", "created_at": "2025-08-27T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}},
+  {"model": "tasks.project", "pk": 5, "fields": {"name": "Doc Technique", "description": "Documentation et guides internes.", "owner": 4, "team": 2, "start_date": "2025-08-29", "end_date": "2025-09-22", "status": "active", "percent_complete": 80.0, "risk_level": "normal", "external_ref": "PRJ-005", "created_at": "2025-08-29T10:00:00Z", "updated_at": "2025-09-01T09:00:00Z"}}
+]

@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notification PTDL</title>
+    <style>
+        body { font-family: Arial, sans-serif; line-height: 1.6; color: #333; }
+        .container { max-width: 600px; margin: 0 auto; padding: 20px; }
+        .header { background: #007bff; color: white; padding: 20px; text-align: center; }
+        .content { padding: 20px; background: #f8f9fa; }
+        .footer { padding: 10px; text-align: center; font-size: 12px; color: #666; }
+        .btn { display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px; }
+        .alert { padding: 15px; margin: 10px 0; border-radius: 5px; }
+        .alert-info { background: #d1ecf1; border: 1px solid #bee5eb; color: #0c5460; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔔 Notification PTDL</h1>
+        </div>
+        
+        <div class="content">
+            <p>Bonjour {{ user.get_full_name|default:user.username }},</p>
+            
+            <div class="alert alert-info">
+                <strong>{{ notification.verb|title }}</strong>
+                {% if object %}
+                    <br>Concernant : {{ object }}
+                {% endif %}
+            </div>
+            
+            {% if payload %}
+                {% for key, value in payload.items %}
+                    {% if value %}
+                        <p><strong>{{ key|title }} :</strong> {{ value }}</p>
+                    {% endif %}
+                {% endfor %}
+            {% endif %}
+            
+            {% if object and object.get_absolute_url %}
+                <p>
+                    <a href="{{ site_url }}{{ object.get_absolute_url }}" class="btn">
+                        Voir les détails
+                    </a>
+                </p>
+            {% endif %}
+            
+            <p>
+                <a href="{{ site_url }}/notifications/" class="btn">
+                    Centre de notifications
+                </a>
+            </p>
+        </div>
+        
+        <div class="footer">
+            <p>Cet email a été envoyé automatiquement par PTDL.</p>
+            <p>Pour modifier vos préférences de notification, connectez-vous à votre compte.</p>
+        </div>
+    </div>
+</body>
+</html>

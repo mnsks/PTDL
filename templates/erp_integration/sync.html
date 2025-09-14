@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Synchronisation ERP{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="card shadow">
+    <div class="card-header bg-success text-white">
+      <i class="bi bi-arrow-repeat me-2"></i>Synchronisation ERP
+    </div>
+    <div class="card-body">
+      <form method="post">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label for="connection_id" class="form-label">Sélectionner une connexion ERP</label>
+          <select class="form-select" id="connection_id" name="connection_id" required>
+            <option value="">-- Choisir une connexion --</option>
+            {% for conn in connections %}
+            <option value="{{ conn.id }}">{{ conn.name }} ({{ conn.get_erp_type_display }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit" class="btn btn-success">Lancer la synchronisation</button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

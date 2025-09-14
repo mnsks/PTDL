@@ -1,0 +1,4 @@
+[
+  {"model": "notifications.deliverylog", "pk": 1, "fields": {"notification": 1, "channel": "IN_APP", "status": "sent"}},
+  {"model": "notifications.deliverylog", "pk": 2, "fields": {"notification": 2, "channel": "EMAIL", "status": "failed"}}
+]

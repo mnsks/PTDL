@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Dashboard IA/ML{% endblock %}
+
+{% block extra_css %}
+<style>
+.ml-card {
+    border-left: 4px solid #007bff;
+}
+.risk-badge {
+    font-size: 0.8em;
+}
+.risk-LOW { background-color: #28a745; }
+.risk-MEDIUM { background-color: #ffc107; color: #212529; }
+.risk-HIGH { background-color: #fd7e14; }
+.risk-CRITICAL { background-color: #dc3545; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="h3 mb-4">
+                <i class="fas fa-brain"></i> Dashboard IA/ML
+            </h1>
+        </div>
+    </div>
+
+    <!-- Statistiques générales -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card ml-card">
+                <div class="card-body">
+                    <h5 class="card-title">Modèles Actifs</h5>
+                    <h2 class="text-primary">{{ active_models.count }}</h2>
+                    <small class="text-muted">{{ models.count }} total</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card ml-card">
+                <div class="card-body">
+                    <h5 class="card-title">Prédictions</h5>
+                    <h2 class="text-info">{{ predictions_stats|length }}</h2>
+                    <small class="text-muted">Types de risques</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card ml-card">
+                <div class="card-body">
+                    <h5 class="card-title">Analyses Sentiment</h5>
+                    <h2 class="text-success">{{ sentiment_stats|length }}</h2>
+                    <small class="text-muted">Types détectés</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card ml-card">
+                <div class="card-body">
+                    <h5 class="card-title">Jobs Récents</h5>
+                    <h2 class="text-warning">{{ recent_jobs|length }}</h2>
+                    <small class="text-muted">Entraînements</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Actions rapides -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Actions Rapides</h5>
+                </div>
+                <div class="card-body">
+                    <button id="trainModelBtn" class="btn btn-primary btn-block mb-2">
+                        <i class="fas fa-cog"></i> Entraîner Nouveau Modèle
+                    </button>
+                    <button id="predictAllBtn" class="btn btn-info btn-block mb-2">
+                        <i class="fas fa-chart-line"></i> Prédire Toutes les Tâches
+                    </button>
+                    <button id="analyzeSentimentBtn" class="btn btn-success btn-block">
+                        <i class="fas fa-smile"></i> Analyser Sentiments
+                    </button>
+                </div>
+            </div>
+
+            <!-- Modèles actifs -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">Modèles Actifs</h5>
+                </div>
+                <div class="card-body">
+                    {% for model in active_models %}
+                    <div class="mb-3 p-2 border rounded">
+                        <strong>{{ model.name }}</strong> v{{ model.version }}
+                        <br>
+                        <small class="text-muted">{{ model.model_type }}</small>
+                        {% if model.accuracy_score %}
+                        <br>
+                        <span class="badge badge-success">Précision: {{ model.accuracy_score|floatformat:3 }}</span>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">Aucun modèle actif</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistiques des prédictions -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Répartition des Risques</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="riskChart" width="250" height="180" style="max-width:250px; max-height:180px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs d'entraînement -->
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Jobs d'Entraînement Récents</h5>
+                </div>
+                <div class="card-body" style="max-height: 400px; overflow-y: auto;">
+                    {% for job in recent_jobs %}
+                    <div class="mb-2 p-2 border rounded">
+                        <div class="d-flex justify-content-between">
+                            <strong>{{ job.model_type }}</strong>
+                            <span class="badge badge-{% if job.status == 'COMPLETED' %}success{% elif job.status == 'FAILED' %}danger{% elif job.status == 'RUNNING' %}warning{% else %}secondary{% endif %}">
+                                {{ job.get_status_display }}
+                            </span>
+                        </div>
+                        <small class="text-muted">{{ job.started_at|date:"d/m/Y H:i" }}</small>
+                        {% if job.accuracy_score %}
+                        <br>
+                        <small>Précision: {{ job.accuracy_score|floatformat:3 }}</small>
+                        {% endif %}
+                    </div>
+                    {% empty %}
+                    <p class="text-muted">Aucun job récent</p>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analyses de sentiment -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Analyses de Sentiment</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="sentimentChart" width="250" height="120" style="max-width:250px; max-height:120px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de statut -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Statut de l'Opération</h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="statusContent"></div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+// Données pour les graphiques
+const riskData = {
+    labels: [{% for stat in predictions_stats %}'{{ stat.risk_level }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+        data: [{% for stat in predictions_stats %}{{ stat.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+        backgroundColor: ['#28a745', '#ffc107', '#fd7e14', '#dc3545']
+    }]
+};
+
+const sentimentData = {
+    labels: [{% for stat in sentiment_stats %}'{{ stat.sentiment_label }}'{% if not forloop.last %},{% endif %}{% endfor %}],
+    datasets: [{
+        data: [{% for stat in sentiment_stats %}{{ stat.count }}{% if not forloop.last %},{% endif %}{% endfor %}],
+        backgroundColor: ['#dc3545', '#6c757d', '#28a745']
+    }]
+};
+
+// Graphique des risques
+new Chart(document.getElementById('riskChart'), {
+    type: 'doughnut',
+    data: riskData,
+    options: {
+        responsive: true,
+        plugins: {
+            legend: {
+                position: 'bottom'
+            }
+        }
+    }
+});
+
+// Graphique des sentiments
+new Chart(document.getElementById('sentimentChart'), {
+    type: 'bar',
+    data: sentimentData,
+    options: {
+        responsive: true,
+        scales: {
+            y: {
+                beginAtZero: true
+            }
+        }
+    }
+});
+
+// Actions
+document.getElementById('trainModelBtn').addEventListener('click', function() {
+    fetch('{% url "ai_engine:trigger_training" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showStatus('Entraînement lancé avec succès!', 'success');
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            showStatus('Erreur: ' + data.error, 'danger');
+        }
+    });
+});
+
+function showStatus(message, type) {
+    document.getElementById('statusContent').innerHTML = 
+        `<div class="alert alert-${type}">${message}</div>`;
+    $('#statusModal').modal('show');
+}
+</script>
+{% endblock %}

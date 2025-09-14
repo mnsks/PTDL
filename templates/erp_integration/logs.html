@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Logs de Synchronisation ERP{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="card shadow">
+    <div class="card-header bg-secondary text-white">
+      <i class="bi bi-clock-history me-2"></i>Logs de Synchronisation ERP
+    </div>
+    <div class="card-body">
+      {% if logs %}
+      <table class="table table-sm table-striped align-middle">
+        <thead>
+          <tr>
+            <th>Connexion</th>
+            <th>Type</th>
+            <th>Statut</th>
+            <th>Date</th>
+            <th>Détails</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for log in logs %}
+          <tr>
+            <td>{{ log.connection.name }}</td>
+            <td>{{ log.get_sync_type_display }}</td>
+            <td>
+              <span class="badge bg-{% if log.status == 'completed' %}success{% elif log.status == 'failed' %}danger{% elif log.status == 'partial' %}warning{% else %}secondary{% endif %}">
+                {{ log.get_status_display }}
+              </span>
+            </td>
+            <td>{{ log.created_at|date:'d/m/Y H:i' }}</td>
+            <td class="small">{{ log.error_message|truncatechars:50 }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="alert alert-warning">Aucun log de synchronisation disponible.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container py-2">
+  <h3 class="mb-2 text-primary"><i class="bi bi-calendar-event"></i> Calendrier des tâches</h3>
+  <div class="table-responsive">
+    <table class="table table-bordered table-sm align-middle">
+      <thead class="table-light">
+        <tr>
+          <th>Date d'échéance</th>
+          <th>Tâche</th>
+          <th>Projet</th>
+          <th>Statut</th>
+          <th>Assignés</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% regroup tasks by due_date as date_list %}
+        {% for date_group in date_list %}
+          <tr class="table-secondary">
+            <td colspan="5"><strong>{{ date_group.grouper|date:'d/m/Y'|default:'Sans échéance' }}</strong></td>
+          </tr>
+          {% for task in date_group.list %}
+            <tr>
+              <td>{{ task.due_date|date:'d/m/Y'|default:'-' }}</td>
+              <td><a href="{% url 'tasks:task_detail' task.pk %}">{{ task.title }}</a></td>
+              <td>{% if task.project %}{{ task.project.name }}{% endif %}</td>
+              <td>{{ task.get_status_display }}</td>
+              <td>
+                {% for user in task.assignees.all %}
+                  <span class="badge bg-primary bg-opacity-25 text-dark me-1">{{ user.get_short_name|default:user.username }}</span>
+                {% empty %}<span class="text-muted">Non assignée</span>{% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
+        {% empty %}
+          <tr><td colspan="5" class="text-muted">Aucune tâche à afficher</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

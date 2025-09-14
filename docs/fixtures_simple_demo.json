@@ -1,0 +1,213 @@
+[
+{
+    "model": "auth.user",
+    "pk": 1,
+    "fields": {
+        "password": "pbkdf2_sha256$600000$test$test",
+        "last_login": null,
+        "is_superuser": true,
+        "username": "admin",
+        "first_name": "Admin",
+        "last_name": "User",
+        "email": "admin@ptdl.com",
+        "is_staff": true,
+        "is_active": true,
+        "date_joined": "2025-01-01T08:00:00Z"
+    }
+},
+{
+    "model": "auth.user",
+    "pk": 2,
+    "fields": {
+        "password": "pbkdf2_sha256$600000$test$test",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "mohamed.lead",
+        "first_name": "Mohamed",
+        "last_name": "Dupont",
+        "email": "mohamed.dupont@ptdl.com",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-01-01T09:00:00Z"
+    }
+},
+{
+    "model": "auth.user",
+    "pk": 3,
+    "fields": {
+        "password": "pbkdf2_sha256$600000$test$test",
+        "last_login": null,
+        "is_superuser": false,
+        "username": "alice.dev",
+        "first_name": "Alice",
+        "last_name": "Martin",
+        "email": "alice.martin@ptdl.com",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2025-01-01T09:15:00Z"
+    }
+},
+{
+    "model": "users.team",
+    "pk": 1,
+    "fields": {
+        "name": "Équipe Développement",
+        "lead": 2,
+        "description": "Équipe principale de développement",
+        "parent": null,
+        "weekly_capacity_hours": 40,
+        "is_active": true,
+        "created_at": "2025-01-01T09:00:00Z"
+    }
+},
+{
+    "model": "users.userprofile",
+    "pk": 1,
+    "fields": {
+        "user": 1,
+        "role": "ADMIN",
+        "team": null,
+        "manager": null,
+        "job_title": "Administrateur Système",
+        "phone": "",
+        "timezone": "Europe/Paris",
+        "workload_capacity_hours": 40,
+        "date_onboarded": "2025-01-01",
+        "is_active": true,
+        "notify_email": true,
+        "notify_in_app": true,
+        "bio": "Administrateur principal du système PTDL",
+        "avatar": ""
+    }
+},
+{
+    "model": "users.userprofile",
+    "pk": 2,
+    "fields": {
+        "user": 2,
+        "role": "LEAD",
+        "team": 1,
+        "manager": 1,
+        "job_title": "Chef d'équipe développement",
+        "phone": "",
+        "timezone": "Europe/Paris",
+        "workload_capacity_hours": 40,
+        "date_onboarded": "2025-01-01",
+        "is_active": true,
+        "notify_email": true,
+        "notify_in_app": true,
+        "bio": "Chef d'équipe expérimenté",
+        "avatar": ""
+    }
+},
+{
+    "model": "users.userprofile",
+    "pk": 3,
+    "fields": {
+        "user": 3,
+        "role": "MEMBER",
+        "team": 1,
+        "manager": 2,
+        "job_title": "Développeuse Senior",
+        "phone": "",
+        "timezone": "Europe/Paris",
+        "workload_capacity_hours": 35,
+        "date_onboarded": "2025-01-01",
+        "is_active": true,
+        "notify_email": true,
+        "notify_in_app": true,
+        "bio": "Développeuse passionnée",
+        "avatar": ""
+    }
+},
+{
+    "model": "tasks.project",
+    "pk": 1,
+    "fields": {
+        "name": "PTDL Platform",
+        "description": "Plateforme de gestion de projets et tâches",
+        "owner": 2,
+        "team": 1,
+        "start_date": "2025-01-01",
+        "end_date": "2025-06-30",
+        "status": "active",
+        "percent_complete": 45.0,
+        "risk_level": "normal",
+        "external_ref": "",
+        "created_at": "2025-01-01T09:00:00Z",
+        "updated_at": "2025-01-15T14:30:00Z"
+    }
+},
+{
+    "model": "tasks.task",
+    "pk": 1,
+    "fields": {
+        "project": 1,
+        "title": "Implémenter le système d'authentification",
+        "description": "Créer un système d'authentification sécurisé avec gestion des rôles",
+        "priority": "HIGH",
+        "type": "FEATURE",
+        "status": "DONE",
+        "sequence": 1,
+        "category": "PROJ",
+        "start_date": "2025-01-01",
+        "due_date": "2025-01-10",
+        "completed_at": "2025-01-09T16:30:00Z",
+        "justification": "",
+        "needs_approval": false,
+        "approval_status": "APPROVED",
+        "validator": null,
+        "created_by": 2,
+        "created_at": "2025-01-01T09:30:00Z",
+        "updated_at": "2025-01-09T16:30:00Z",
+        "estimated_hours": 16.0,
+        "remaining_hours": 0.0,
+        "progress_percent": 100.0,
+        "is_blocked": false,
+        "blocked_reason": "",
+        "business_value": 90,
+        "risk_level": "normal",
+        "external_ref": "",
+        "is_recurring": false,
+        "recurrence_rule": "",
+        "recurrence_end_date": null,
+        "next_occurrence": null
+    }
+},
+{
+    "model": "tasks.task",
+    "pk": 2,
+    "fields": {
+        "project": 1,
+        "title": "Développer le dashboard principal",
+        "description": "Interface principale avec graphiques et statistiques",
+        "priority": "MED",
+        "type": "FEATURE",
+        "status": "INPR",
+        "sequence": 2,
+        "category": "PROJ",
+        "start_date": "2025-01-10",
+        "due_date": "2025-01-25",
+        "completed_at": null,
+        "justification": "",
+        "needs_approval": false,
+        "approval_status": "PENDING",
+        "validator": null,
+        "created_by": 2,
+        "created_at": "2025-01-10T10:00:00Z",
+        "updated_at": "2025-01-15T14:30:00Z",
+        "estimated_hours": 24.0,
+        "remaining_hours": 12.0,
+        "progress_percent": 50.0,
+        "is_blocked": false,
+        "blocked_reason": "",
+        "business_value": 80,
+        "risk_level": "normal",
+        "external_ref": "",
+        "is_recurring": false,
+        "recurrence_rule": "",
+        "recurrence_end_date": null,
+        "next_occurrence": null
+    }
+}
+]

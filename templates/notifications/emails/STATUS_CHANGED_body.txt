@@ -1,0 +1,10 @@
+Bonjour {{ notif.user.first_name|default:notif.user.username }},
+
+Le statut de la tâche "{{ notif.payload.task_title|default:"Tâche" }}" a été modifié.
+De: {{ notif.payload.from|default:"?" }}
+À: {{ notif.payload.to|default:"?" }}
+
+Ouvrir dans l'application: {{ request_scheme|default:"https" }}://{{ request_host|default:"localhost" }}/notifications/
+
+--
+PTDL

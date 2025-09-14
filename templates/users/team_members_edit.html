@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4 text-primary"><i class="bi bi-person-plus"></i> Gérer les membres de l'équipe : {{ team.name }}</h2>
+  <form method="post" class="card p-3 shadow-sm">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div class="mb-2">
+      {% if request.user.is_superuser or request.user.userprofile.role in 'ADMIN,LEAD' %}
+      <label class="form-label form-label-sm">Membres de l'équipe</label>
+      {{ form.members }}
+      {% for member, role_field in member_fields %}
+        <div class="mt-2">
+          <label class="form-label form-label-sm">Rôle pour {{ member.user.get_full_name|default:member.user.username }}</label>
+          {{ role_field }}
+          {% if member.skills.all %}
+            <div class="mt-1">
+              {% for skill in member.skills.all %}
+                <span class="badge bg-info text-dark me-1">{{ skill.name }}</span>
+              {% empty %}
+                <span class="text-muted">Aucune compétence</span>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+      {% endfor %}
+    {% else %}
+      <label class="form-label form-label-sm">Vos informations</label>
+      <div class="mt-2">
+        <span class="fw-bold">{{ request.user.get_full_name|default:request.user.username }}</span>
+        {% if request.user.userprofile.skills.all %}
+          <div class="mt-1">
+            {% for skill in request.user.userprofile.skills.all %}
+              <span class="badge bg-info text-dark me-1">{{ skill.name }}</span>
+            {% empty %}
+              <span class="text-muted">Aucune compétence</span>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    {% endif %}
+    </div>
+    <div class="d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-primary btn-sm">Enregistrer</button>
+      <a href="{% url 'users:team_detail' team.pk %}" class="btn btn-outline-secondary btn-sm">Annuler</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

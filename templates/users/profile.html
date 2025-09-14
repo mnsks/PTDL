@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-2">
+  <div class="card shadow-lg">
+    <div class="card-header bg-primary text-white py-2">
+      <h2 class="mb-0 text-primary"><i class="bi bi-person-badge"></i> Profil de l'utilisateur</h2>
+    </div>
+    <div class="card-body">
+      <ul class="list-group list-group-flush mb-2">
+        <li class="list-group-item"><strong>Nom d'utilisateur :</strong> {{ user.username }}</li>
+        <li class="list-group-item"><strong>Nom complet :</strong> {{ user.get_full_name }}</li>
+        <li class="list-group-item">
+          <strong>Feedback 360° :</strong>
+          <span class="badge bg-success ms-1">{{ avg_score|floatformat:1 }}/5</span>
+          <span class="text-muted ms-2">({{ feedback_count }} avis)</span>
+        </li>
+        <li class="list-group-item"><strong>Email :</strong> {{ user.email }}</li>
+        <li class="list-group-item"><strong>Date d'inscription :</strong> {{ user.date_joined|date:'d/m/Y H:i' }}</li>
+        <li class="list-group-item"><strong>Superutilisateur :</strong> {{ user.is_superuser|yesno:"Oui,Non" }}</li>
+        <li class="list-group-item"><strong>Statut actif :</strong> {{ user.is_active|yesno:"Actif,Inactif" }}</li>
+        <li class="list-group-item"><strong>Dernière connexion :</strong> {{ user.last_login|date:'d/m/Y H:i' }}</li>
+      </ul>
+      <div class="d-flex gap-2">
+        <a href="{% url 'edit_profile' %}" class="btn btn-primary btn-sm">Modifier le profil</a>
+        {% if request.user.is_superuser %}
+          <a href="{% url 'users:user_skills_edit_any' user.pk %}" class="btn btn-warning btn-sm ms-2">Modifier les compétences (admin)</a>
+        {% else %}
+          {% with show_admin_btn=False %}
+            {% for group in request.user.groups.all %}
+              {% if group.name == 'Admin' or group.name == 'Manager' %}
+                {% with show_admin_btn=True %}{% endwith %}
+              {% endif %}
+            {% endfor %}
+            {% if show_admin_btn %}
+              <a href="{% url 'users:user_skills_edit_any' user.pk %}" class="btn btn-warning btn-sm ms-2">Modifier les compétences (admin)</a>
+            {% endif %}
+          {% endwith %}
+        {% endif %}
+        {% if user == request.user %}
+          <a href="{% url 'users:user_skills_edit' %}" class="btn btn-outline-info btn-sm">Modifier mes compétences</a>
+        {% endif %}
+      </div>
+      <div class="mt-2">
+        <h5 class="mb-2">Compétences</h5>
+        {% if user.userprofile.skills.all %}
+          {% for skill in user.userprofile.skills.all %}
+            <span class="badge bg-info text-dark me-1">{{ skill.name }}</span>
+          {% empty %}
+            <span class="text-muted">Aucune compétence renseignée.</span>
+          {% endfor %}
+        {% endif %}
+      </div>
+      <div class="mt-4">
+        <h5 class="mb-2">Feedbacks reçus</h5>
+        {% if feedbacks %}
+          <div class="list-group list-group-flush">
+            {% for fb in feedbacks %}
+              <div class="list-group-item py-2 px-0">
+                <div class="d-flex justify-content-between align-items-center">
+                  <div>
+                    <strong>{{ fb.author.get_full_name|default:fb.author.username }}</strong>
+                    <span class="badge bg-primary ms-2">{{ fb.score }}/5</span>
+                  </div>
+                  <small class="text-muted">{{ fb.created_at|date:'d/m/Y H:i' }}</small>
+                </div>
+                <div class="mt-1 small">{{ fb.comment|default:'(Pas de commentaire)' }}</div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="alert alert-info">Aucun feedback reçu pour l'instant.</div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,206 @@
+<!-- Bouton d'installation PWA -->
+<div id="pwa-install-container" class="d-none">
+    <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1050;">
+        <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="toast-header bg-primary text-white">
+                <i class="fas fa-mobile-alt me-2"></i>
+                <strong class="me-auto">Installer PTDL</strong>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast" aria-label="Fermer"></button>
+            </div>
+            <div class="toast-body">
+                <p class="mb-2">Installez PTDL sur votre appareil pour un accès rapide et hors-ligne.</p>
+                <div class="d-grid gap-2">
+                    <button id="pwa-install-btn" class="btn btn-primary btn-sm">
+                        <i class="fas fa-download me-2"></i>
+                        Installer l'application
+                    </button>
+                    <button class="btn btn-outline-secondary btn-sm" data-bs-dismiss="toast">
+                        Plus tard
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Notification de mise à jour PWA -->
+<div id="pwa-update-container" class="d-none">
+    <div class="position-fixed top-0 end-0 p-3" style="z-index: 1060;">
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+            <i class="fas fa-sync-alt me-2"></i>
+            <strong>Mise à jour disponible!</strong>
+            <p class="mb-2">Une nouvelle version de PTDL est prête.</p>
+            <div class="d-flex gap-2">
+                <button id="pwa-update-btn" class="btn btn-sm btn-primary">
+                    Mettre à jour
+                </button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="alert">
+                    Ignorer
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Indicateur de statut de connexion -->
+<div id="connection-status" class="position-fixed top-0 start-50 translate-middle-x" style="z-index: 1055; margin-top: 10px;">
+    <!-- Sera rempli dynamiquement par JavaScript -->
+</div>
+
+<script>
+// Gestionnaire PWA intégré dans l'interface
+document.addEventListener('DOMContentLoaded', function() {
+    const installContainer = document.getElementById('pwa-install-container');
+    const installBtn = document.getElementById('pwa-install-btn');
+    const updateContainer = document.getElementById('pwa-update-container');
+    const updateBtn = document.getElementById('pwa-update-btn');
+    const connectionStatus = document.getElementById('connection-status');
+    
+    let deferredPrompt = null;
+    let swRegistration = null;
+    
+    // Gérer l'événement beforeinstallprompt
+    window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+        
+        // Afficher le bouton d'installation après un délai
+        setTimeout(() => {
+            installContainer.classList.remove('d-none');
+        }, 3000);
+    });
+    
+    // Gérer l'installation
+    if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            
+            try {
+                deferredPrompt.prompt();
+                const { outcome } = await deferredPrompt.userChoice;
+                
+                if (outcome === 'accepted') {
+                    showNotification('Application installée avec succès!', 'success');
+                    installContainer.classList.add('d-none');
+                } else {
+                    showNotification('Installation annulée', 'info');
+                }
+                
+                deferredPrompt = null;
+            } catch (error) {
+                console.error('Erreur installation PWA:', error);
+                showNotification('Erreur lors de l\'installation', 'danger');
+            }
+        });
+    }
+    
+    // Détecter l'installation réussie
+    window.addEventListener('appinstalled', () => {
+        showNotification('PTDL installé! Vous pouvez maintenant l\'utiliser hors-ligne.', 'success');
+        installContainer.classList.add('d-none');
+    });
+    
+    // Gérer les mises à jour du Service Worker
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.ready.then(registration => {
+            swRegistration = registration;
+            
+            registration.addEventListener('updatefound', () => {
+                const newWorker = registration.installing;
+                
+                newWorker.addEventListener('statechange', () => {
+                    if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                        updateContainer.classList.remove('d-none');
+                    }
+                });
+            });
+        });
+    }
+    
+    // Gérer la mise à jour
+    if (updateBtn) {
+        updateBtn.addEventListener('click', () => {
+            if (swRegistration && swRegistration.waiting) {
+                swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+                window.location.reload();
+            }
+        });
+    }
+    
+    // Gérer le statut de connexion
+    function updateConnectionStatus() {
+        const isOnline = navigator.onLine;
+        
+        if (!isOnline) {
+            connectionStatus.innerHTML = `
+                <div class="alert alert-warning alert-dismissible fade show mb-0" role="alert">
+                    <i class="fas fa-wifi-slash me-2"></i>
+                    <small>Mode hors-ligne - Fonctionnalités limitées</small>
+                    <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+        } else {
+            // Vérifier si on revient en ligne
+            if (connectionStatus.innerHTML.includes('hors-ligne')) {
+                connectionStatus.innerHTML = `
+                    <div class="alert alert-success alert-dismissible fade show mb-0" role="alert">
+                        <i class="fas fa-wifi me-2"></i>
+                        <small>Connexion rétablie - Synchronisation...</small>
+                        <button type="button" class="btn-close btn-close-sm" data-bs-dismiss="alert"></button>
+                    </div>
+                `;
+                
+                // Masquer après 3 secondes
+                setTimeout(() => {
+                    const alert = connectionStatus.querySelector('.alert');
+                    if (alert) {
+                        alert.classList.remove('show');
+                        setTimeout(() => {
+                            connectionStatus.innerHTML = '';
+                        }, 150);
+                    }
+                }, 3000);
+            }
+        }
+    }
+    
+    // Écouter les changements de connexion
+    window.addEventListener('online', updateConnectionStatus);
+    window.addEventListener('offline', updateConnectionStatus);
+    
+    // Vérifier le statut initial
+    updateConnectionStatus();
+    
+    // Fonction utilitaire pour afficher des notifications
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = 'top: 20px; right: 20px; z-index: 1070; max-width: 350px;';
+        notification.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        
+        document.body.appendChild(notification);
+        
+        // Auto-remove après 5 secondes
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.classList.remove('show');
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.remove();
+                    }
+                }, 150);
+            }
+        }, 5000);
+    }
+    
+    // Vérifier si l'app est déjà installée
+    if (window.matchMedia('(display-mode: standalone)').matches || 
+        window.navigator.standalone === true) {
+        // App déjà installée, ne pas afficher le bouton
+        installContainer.classList.add('d-none');
+    }
+});
+</script>

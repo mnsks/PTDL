@@ -1,0 +1,32 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white py-2">
+                    <h5 class="mb-0">Laisser un feedback à {{ target_user.get_full_name|default:target_user.username }}</h5>
+                </div>
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        {{ form.non_field_errors }}
+                        <div class="mb-2">
+                            <label class="form-label form-label-sm">Note (1-5)</label>
+                            {{ form.score }}
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label form-label-sm">Commentaire</label>
+                            {{ form.comment }}
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary">Envoyer le feedback</button>
+                        <a href="{% url 'users:profile' %}" class="btn btn-sm btn-secondary ms-1">Annuler</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

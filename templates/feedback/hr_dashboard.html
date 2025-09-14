@@ -1,0 +1,317 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.css" rel="stylesheet">
+<style>
+    .metric-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+    .metric-value {
+        font-size: 2.5rem;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    .metric-label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    .chart-container {
+        background: white;
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 20px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .chart-title {
+        font-size: 1.2rem;
+        font-weight: 600;
+        margin-bottom: 15px;
+        color: #333;
+    }
+    .alert-info {
+        background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        border: none;
+        color: white;
+        border-radius: 10px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0">{{ title }}</h1>
+                <div>
+                    <a href="{% url 'feedback:create_campaign' %}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Nouvelle Campagne
+                    </a>
+                    <button class="btn btn-outline-secondary" onclick="refreshData()">
+                        <i class="fas fa-sync-alt"></i> Actualiser
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Métriques principales -->
+    <div class="row">
+        <div class="col-md-3">
+            <div class="metric-card">
+                <div class="metric-value">{{ metrics.total_campaigns }}</div>
+                <div class="metric-label">Campagnes Actives</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <div class="metric-value">{{ metrics.total_participants }}</div>
+                <div class="metric-label">Participants</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <div class="metric-value">{{ metrics.completion_rate }}%</div>
+                <div class="metric-label">Taux de Completion</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="metric-card">
+                <div class="metric-value">{{ metrics.avg_sentiment_score|floatformat:1 }}</div>
+                <div class="metric-label">Score Sentiment Moyen</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertes et informations -->
+    {% if metrics.pending_responses > 0 %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                <strong>{{ metrics.pending_responses }}</strong> réponses en attente dans les campagnes actives.
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Graphiques -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="chart-container">
+                <div class="chart-title">Engagement par Rôle</div>
+                <canvas id="engagementChart" height="300"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-container">
+                <div class="chart-title">Tendances de Sentiment</div>
+                <canvas id="sentimentChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="chart-container">
+                <div class="chart-title">Moyennes par Compétence</div>
+                <canvas id="competencyChart" height="300"></canvas>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="chart-container">
+                <div class="chart-title">Taux de Participation</div>
+                <canvas id="participationChart" height="300"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tableau de détails -->
+    <div class="row">
+        <div class="col-12">
+            <div class="chart-container">
+                <div class="chart-title">Détails par Équipe</div>
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Équipe</th>
+                                <th>Participants</th>
+                                <th>Réponses Complètes</th>
+                                <th>Taux de Participation</th>
+                                <th>Score Moyen</th>
+                                <th>Sentiment Dominant</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for team_data in metrics.team_details %}
+                            <tr>
+                                <td><strong>{{ team_data.team_name }}</strong></td>
+                                <td>{{ team_data.participants }}</td>
+                                <td>{{ team_data.completed_responses }}</td>
+                                <td>
+                                    <div class="progress" style="height: 20px;">
+                                        <div class="progress-bar" style="width: {{ team_data.participation_rate }}%">
+                                            {{ team_data.participation_rate }}%
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ team_data.avg_score|floatformat:1 }}</td>
+                                <td>
+                                    {% if team_data.dominant_sentiment == 'POSITIVE' %}
+                                        <span class="badge bg-success">Positif</span>
+                                    {% elif team_data.dominant_sentiment == 'NEGATIVE' %}
+                                        <span class="badge bg-danger">Négatif</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">Neutre</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" class="text-center text-muted">Aucune donnée disponible</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+<script>
+    // Données des graphiques
+    const chartData = {{ chart_data|safe }};
+    
+    // Configuration commune
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                position: 'bottom',
+                labels: {
+                    usePointStyle: true,
+                    padding: 20
+                }
+            }
+        }
+    };
+
+    // Graphique d'engagement par rôle
+    const engagementCtx = document.getElementById('engagementChart').getContext('2d');
+    new Chart(engagementCtx, {
+        type: 'doughnut',
+        data: {
+            labels: chartData.engagement_by_role.labels,
+            datasets: [{
+                data: chartData.engagement_by_role.data,
+                backgroundColor: [
+                    '#FF6384',
+                    '#36A2EB',
+                    '#FFCE56',
+                    '#4BC0C0',
+                    '#9966FF'
+                ]
+            }]
+        },
+        options: commonOptions
+    });
+
+    // Graphique de tendances de sentiment
+    const sentimentCtx = document.getElementById('sentimentChart').getContext('2d');
+    new Chart(sentimentCtx, {
+        type: 'line',
+        data: {
+            labels: chartData.sentiment_trends.labels,
+            datasets: [{
+                label: 'Score de Sentiment',
+                data: chartData.sentiment_trends.data,
+                borderColor: '#36A2EB',
+                backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                tension: 0.4,
+                fill: true
+            }]
+        },
+        options: {
+            ...commonOptions,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 1
+                }
+            }
+        }
+    });
+
+    // Graphique des compétences
+    const competencyCtx = document.getElementById('competencyChart').getContext('2d');
+    new Chart(competencyCtx, {
+        type: 'radar',
+        data: {
+            labels: chartData.competency_averages.labels,
+            datasets: [{
+                label: 'Score Moyen',
+                data: chartData.competency_averages.data,
+                borderColor: '#FF6384',
+                backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                pointBackgroundColor: '#FF6384'
+            }]
+        },
+        options: {
+            ...commonOptions,
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 5
+                }
+            }
+        }
+    });
+
+    // Graphique de participation
+    const participationCtx = document.getElementById('participationChart').getContext('2d');
+    new Chart(participationCtx, {
+        type: 'bar',
+        data: {
+            labels: chartData.participation_rates.labels,
+            datasets: [{
+                label: 'Taux de Participation (%)',
+                data: chartData.participation_rates.data,
+                backgroundColor: '#4BC0C0',
+                borderColor: '#4BC0C0',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            ...commonOptions,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+
+    // Fonction pour actualiser les données
+    function refreshData() {
+        location.reload();
+    }
+
+    // Auto-refresh toutes les 5 minutes
+    setInterval(refreshData, 300000);
+</script>
+{% endblock %}

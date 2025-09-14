@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4 text-primary"><i class="bi bi-people"></i> Liste des équipes</h2>
+  <div class="row">
+    {% for team in teams %}
+      <div class="col-md-6 col-lg-4 mb-3">
+        <div class="card h-100 shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">{{ team.name }}</h5>
+            <p class="card-text">Chef d'équipe : {% if team.lead %}{{ team.lead.get_full_name|default:team.lead.username }}{% else %}<span class="text-muted">Non attribué</span>{% endif %}</p>
+            <p class="card-text">Membres : {{ team.members.count }}</p>
+            <a href="{% url 'users:team_detail' team.pk %}" class="btn btn-outline-primary btn-sm">Voir l'équipe</a>
+          </div>
+        </div>
+      </div>
+    {% empty %}
+      <div class="col-12"><div class="alert alert-info">Aucune équipe active pour le moment.</div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

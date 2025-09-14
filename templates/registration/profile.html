@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Mon profil{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height:70vh;">
+  <div class="col-12 col-md-7 col-lg-5 col-xl-4">
+    <div class="card shadow border-0">
+      <div class="card-body p-4">
+        <div class="fw-bold fs-5 mb-3 text-center">Mon profil</div>
+        <form method="post">
+          {% csrf_token %}
+          <ul class="list-group list-group-flush mb-3">
+            <li class="list-group-item d-flex justify-content-between"><span class="fw-semibold">Nom d'utilisateur :</span> <span>{{ user.username }}</span></li>
+            <li class="list-group-item">
+              <label class="form-label mb-0">Adresse e-mail</label>
+              {{ form.email|add_class:"form-control form-control-sm" }}
+            </li>
+            <li class="list-group-item">
+              <label class="form-label mb-0">Prénom</label>
+              {{ form.first_name|add_class:"form-control form-control-sm" }}
+            </li>
+            <li class="list-group-item">
+              <label class="form-label mb-0">Nom</label>
+              {{ form.last_name|add_class:"form-control form-control-sm" }}
+            </li>
+            <li class="list-group-item d-flex justify-content-between"><span class="fw-semibold">Date d'inscription :</span> <span>{{ user.date_joined|date:"d/m/Y H:i" }}</span></li>
+          </ul>
+          <button class="btn btn-primary btn-sm w-100 mb-2" type="submit">Enregistrer les modifications</button>
+        </form>
+        <div class="text-center">
+          <a href="/accounts/logout/" class="btn btn-outline-secondary btn-sm">Se déconnecter</a>
+        </div>
+        <div class="text-center mt-2">
+          <a href="/accounts/password_reset/" class="link-secondary small">Modifier mon mot de passe</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

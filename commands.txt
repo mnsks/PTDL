@@ -1,0 +1,60 @@
+ALFATTAH@2025*
+alice.2025*
+bob.2025*
+
+
+
+python manage.py collectstatic --noinput
+
+taskkill /f /im python.exe
+
+
+
+python -m venv venv
+venv\Scripts\activate
+
+pip install --upgrade pip
+pip install -r requirements.txt
+
+
+# PTDL - requirements.txt
+# Dépendances principales du projet (Django, IA/ML, async, ERP, RGPD, PWA...)
+Django==5.2.0
+Pillow==10.4.0
+django-crispy-forms==2.3
+crispy-bootstrap5==2024.2
+python-decouple==3.8
+psycopg2-binary==2.9.9
+coverage==7.6.1
+django-extensions==3.2.3
+whitenoise==6.7.0
+gunicorn==23.0.0
+celery==5.4.0
+redis==5.0.8
+django-celery-beat==2.7.0
+django-cors-headers==4.4.0
+requests==2.32.3
+python-dateutil==2.9.0
+pytz==2024.1
+scikit-learn==1.5.1
+pandas==2.2.2
+numpy==1.26.4
+spacy==3.7.5
+joblib==1.4.2
+nltk==3.8.1
+textblob==0.17.1
+# ERP/Odoo
+OdooRPC==0.10.1
+# RGPD & PDF/Export
+python-docx==1.1.2
+openpyxl==3.1.2
+pdfkit==1.0.0
+PyYAML==6.0.2
+# PWA/Frontend (si besoin d'ajouts JS via pip)
+# ...
+# Test & dev tools
+Faker==37.1.0
+
+
+
+

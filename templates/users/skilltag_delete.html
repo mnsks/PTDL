@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Supprimer le tag de compétence</h2>
+  <div class="alert alert-warning">Voulez-vous vraiment supprimer le tag <strong>{{ tag.name }}</strong> ? Cette action est irréversible.</div>
+  <form method="post" class="mt-3">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger btn-sm">Supprimer</button>
+    <a href="{% url 'users:skilltag_list' %}" class="btn btn-outline-secondary btn-sm">Annuler</a>
+  </form>
+</div>
+{% endblock %}

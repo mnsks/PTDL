@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block title %}Connexions ERP{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+  <div class="card shadow">
+    <div class="card-header bg-info text-white">
+      <i class="bi bi-diagram-3 me-2"></i>Connexions ERP
+    </div>
+    <div class="card-body">
+      {% if connections %}
+      <table class="table table-sm table-hover align-middle">
+        <thead>
+          <tr>
+            <th>Nom</th>
+            <th>Type</th>
+            <th>URL</th>
+            <th>Statut</th>
+            <th>Dernière sync</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for conn in connections %}
+          <tr>
+            <td>{{ conn.name }}</td>
+            <td>{{ conn.get_erp_type_display }}</td>
+            <td>{{ conn.base_url }}</td>
+            <td>
+              <span class="badge bg-{% if conn.status == 'active' %}success{% elif conn.status == 'error' %}danger{% else %}secondary{% endif %}">
+                {{ conn.get_status_display }}
+              </span>
+            </td>
+            <td>{{ conn.last_sync|date:'d/m/Y H:i' }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div class="alert alert-warning">Aucune connexion ERP enregistrée.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

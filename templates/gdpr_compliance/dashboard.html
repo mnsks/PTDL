@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-2">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h4 class="mb-0">{{ title }}</h4>
+        <span class="badge bg-success">Module Actif</span>
+      </div>
+      
+      <div class="alert alert-info">
+        <i class="fas fa-shield-alt"></i>
+        <strong>RGPD Compliance:</strong> {{ description }}
+      </div>
+      
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-user-check text-primary"></i>
+                Consentements
+              </h6>
+              <p class="card-text small">Gestion des consentements utilisateur</p>
+              <a href="{% url 'gdpr_compliance:consent' %}" class="btn btn-primary btn-sm">Gérer</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-file-export text-success"></i>
+                Demandes de Données
+              </h6>
+              <p class="card-text small">Accès, rectification, effacement</p>
+              <a href="{% url 'gdpr_compliance:requests' %}" class="btn btn-success btn-sm">Voir</a>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-md-4">
+          <div class="card">
+            <div class="card-body">
+              <h6 class="card-title">
+                <i class="fas fa-cog text-secondary"></i>
+                Configuration
+              </h6>
+              <p class="card-text small">Paramètres RGPD</p>
+              <a href="/admin/gdpr_compliance/" class="btn btn-secondary btn-sm">Admin</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2 class="mb-2 text-primary"><i class="bi bi-pencil-square"></i> Modifier le profil</h2>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit" class="btn btn-success btn-sm">Enregistrer</button>
+  <a href="{% url 'profile' %}" class="btn btn-secondary btn-sm">Annuler</a>
+</form>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="row justify-content-center align-items-center" style="min-height:70vh; background: linear-gradient(135deg, #e3f0ff 0%, #f9f9f9 100%);">
+  <div class="col-12 col-md-7 col-lg-5 col-xl-4">
+    <div class="card shadow-lg border-0">
+      <div class="card-body p-2">
+        <div class="text-center mb-4">
+          <!-- Logo ou nom du projet -->
+          <img src="/static/images/logo_ptdl.png" alt="PTDL" style="max-height:48px;box-shadow:0 2px 8px #b5cfff33;border-radius:10px;" onerror="this.style.display='none'">
+          <div class="fw-bold fs-4 mt-2">PTDL</div>
+        </div>
+        <div class="mb-3 text-center text-muted small">
+          Bienvenue sur la plateforme PTDL.<br>Veuillez vous connecter pour accéder à votre espace.<br>
+          <span class="fw-semibold text-primary">Votre performance, notre priorité !</span>
+        </div>
+        <form method="post" autocomplete="on">
+          {% csrf_token %}
+          {{ form.non_field_errors }}
+          <div class="mb-2">
+            <label for="id_username" class="form-label">Nom d'utilisateur</label>
+            <input type="text" name="username" autofocus autocapitalize="none" autocomplete="username" maxlength="150" class="form-control form-control-sm" required id="id_username">
+          </div>
+          <div class="mb-2">
+            <label for="id_password" class="form-label">Mot de passe</label>
+            <input type="password" name="password" autocomplete="current-password" class="form-control form-control-sm" required id="id_password">
+          </div>
+          <button class="btn btn-primary btn-sm w-100 mb-2" type="submit">Se connecter</button>
+        </form>
+        <div class="d-flex justify-content-between mt-2">
+          <a href="{% url 'password_reset' %}" class="link-secondary small">Mot de passe oublié&nbsp;?</a>
+          <a href="/" class="link-secondary small">Accueil</a>
+        </div>
+        <div class="text-center mt-2">
+          <a href="/accounts/signup/" class="link-primary small">Créer un compte</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

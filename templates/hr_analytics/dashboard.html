@@ -1,0 +1,466 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }}{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.css" rel="stylesheet">
+<style>
+.metric-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.metric-value {
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.metric-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.risk-indicator {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 8px;
+}
+
+.risk-low { background-color: #28a745; }
+.risk-medium { background-color: #ffc107; }
+.risk-high { background-color: #fd7e14; }
+.risk-critical { background-color: #dc3545; }
+
+.chart-container {
+    position: relative;
+    height: 400px;
+    margin-bottom: 2rem;
+}
+
+.team-metrics-table {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.anonymized-id {
+    font-family: 'Courier New', monospace;
+    background: #f8f9fa;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.85em;
+}
+
+.score-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+.score-excellent { background: #d4edda; color: #155724; }
+.score-good { background: #d1ecf1; color: #0c5460; }
+.score-average { background: #fff3cd; color: #856404; }
+.score-poor { background: #f8d7da; color: #721c24; }
+
+.recommendation-card {
+    border-left: 4px solid #007bff;
+    background: #f8f9fa;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    border-radius: 0 8px 8px 0;
+}
+
+.priority-urgent { border-left-color: #dc3545; }
+.priority-high { border-left-color: #fd7e14; }
+.priority-medium { border-left-color: #ffc107; }
+.priority-low { border-left-color: #28a745; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 20px;">
+    <a href="{% url 'hr_analytics:rapport_generation' %}" class="btn btn-primary" style="font-weight:bold;">Générer un rapport RH mensuel</a>
+</div>
+
+<div class="container-fluid">
+    {% if error %}
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            {{ error }}
+        </div>
+    {% else %}
+        <!-- En-tête avec sélecteur de période -->
+        <div class="row mb-4">
+            <div class="col-md-8">
+                <h1><i class="fas fa-chart-line me-2"></i>{{ page_title }}</h1>
+                <p class="text-muted">Analyse anonymisée des performances et du bien-être des équipes</p>
+            </div>
+            <div class="col-md-4">
+                <div class="form-group">
+                    <label for="periodSelect">Période d'analyse:</label>
+                    <select id="periodSelect" class="form-select" onchange="changePeriod(this.value)">
+                        {% for period in available_periods %}
+                            <option value="{{ period }}" {% if period == period_days %}selected{% endif %}>
+                                {% if period == 7 %}7 jours
+                                {% elif period == 30 %}30 jours
+                                {% elif period == 90 %}3 mois
+                                {% elif period == 180 %}6 mois
+                                {% elif period == 365 %}1 an
+                                {% endif %}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        {% if dashboard_data %}
+            <!-- Métriques globales -->
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ dashboard_data.global_metrics.total_active_users }}</div>
+                        <div class="metric-label">Utilisateurs actifs</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ dashboard_data.global_metrics.avg_productivity_score }}%</div>
+                        <div class="metric-label">Productivité moyenne</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ dashboard_data.global_metrics.total_tasks_completed }}</div>
+                        <div class="metric-label">Tâches terminées</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="metric-card">
+                        <div class="metric-value">{{ dashboard_data.global_metrics.burnout_risk_percentage }}%</div>
+                        <div class="metric-label">Risque burnout élevé</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graphiques principaux -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-users me-2"></i>Performance par Équipe</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="teamPerformanceChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-exclamation-triangle me-2"></i>Analyse Burnout</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container">
+                                <canvas id="burnoutAnalysisChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tableau des métriques d'équipe -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card team-metrics-table">
+                        <div class="card-header">
+                            <h5><i class="fas fa-table me-2"></i>Métriques Détaillées par Équipe</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Équipe</th>
+                                            <th>Taille</th>
+                                            <th>Productivité</th>
+                                            <th>Efficacité</th>
+                                            <th>Tâches</th>
+                                            <th>Heures/membre</th>
+                                            <th>Distribution charge</th>
+                                            <th>Risque burnout</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="teamMetricsTable">
+                                        <!-- Données chargées via JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommandations -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-lightbulb me-2"></i>Recommandations d'Optimisation</h5>
+                        </div>
+                        <div class="card-body" id="recommendationsContainer">
+                            <!-- Recommandations chargées via JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Facteurs de risque burnout -->
+            {% if dashboard_data.burnout_analysis.average_risk_factors %}
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5><i class="fas fa-heartbeat me-2"></i>Facteurs de Risque Moyens</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                {% for factor, score in dashboard_data.burnout_analysis.average_risk_factors.items %}
+                                <div class="col-md-4 mb-3">
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span>{{ factor|title|cut:"_" }}</span>
+                                        <span class="badge {% if score > 70 %}bg-danger{% elif score > 50 %}bg-warning{% else %}bg-success{% endif %}">
+                                            {{ score }}%
+                                        </span>
+                                    </div>
+                                    <div class="progress mt-1" style="height: 6px;">
+                                        <div class="progress-bar {% if score > 70 %}bg-danger{% elif score > 50 %}bg-warning{% else %}bg-success{% endif %}" 
+                                             style="width: {{ score }}%"></div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+        {% endif %}
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.min.js"></script>
+<script>
+let teamPerformanceChart, burnoutAnalysisChart;
+
+document.addEventListener('DOMContentLoaded', function() {
+    initializeCharts();
+    loadTeamMetrics();
+    loadRecommendations();
+});
+
+function changePeriod(period) {
+    const url = new URL(window.location);
+    url.searchParams.set('period', period);
+    window.location.href = url.toString();
+}
+
+function initializeCharts() {
+    // Graphique performance équipes
+    const teamCtx = document.getElementById('teamPerformanceChart').getContext('2d');
+    teamPerformanceChart = new Chart(teamCtx, {
+        type: 'bar',
+        data: {
+            labels: [],
+            datasets: [{
+                label: 'Score Productivité',
+                data: [],
+                backgroundColor: 'rgba(54, 162, 235, 0.8)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Score Efficacité',
+                data: [],
+                backgroundColor: 'rgba(255, 99, 132, 0.8)',
+                borderColor: 'rgba(255, 99, 132, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100
+                }
+            }
+        }
+    });
+
+    // Graphique analyse burnout
+    const burnoutCtx = document.getElementById('burnoutAnalysisChart').getContext('2d');
+    burnoutAnalysisChart = new Chart(burnoutCtx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Faible', 'Modéré', 'Élevé', 'Sévère'],
+            datasets: [{
+                data: [0, 0, 0, 0],
+                backgroundColor: [
+                    '#28a745',
+                    '#ffc107', 
+                    '#fd7e14',
+                    '#dc3545'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                }
+            }
+        }
+    });
+}
+
+function loadTeamMetrics() {
+    const period = {{ period_days }};
+    
+    fetch(`/hr-analytics/api/team-metrics/?period=${period}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateTeamPerformanceChart(data.data);
+                updateTeamMetricsTable(data.data);
+            }
+        })
+        .catch(error => console.error('Erreur chargement métriques:', error));
+}
+
+function updateTeamPerformanceChart(teams) {
+    const labels = teams.map(team => `Équipe ${team.team_id}`);
+    const productivityData = teams.map(team => team.productivity_score);
+    const efficiencyData = teams.map(team => team.efficiency_score || 0);
+    
+    teamPerformanceChart.data.labels = labels;
+    teamPerformanceChart.data.datasets[0].data = productivityData;
+    teamPerformanceChart.data.datasets[1].data = efficiencyData;
+    teamPerformanceChart.update();
+}
+
+function updateTeamMetricsTable(teams) {
+    const tbody = document.getElementById('teamMetricsTable');
+    tbody.innerHTML = '';
+    
+    teams.forEach(team => {
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td><span class="anonymized-id">${team.team_id}</span></td>
+            <td>${team.team_size}</td>
+            <td><span class="score-badge ${getScoreClass(team.productivity_score)}">${team.productivity_score}%</span></td>
+            <td><span class="score-badge ${getScoreClass(team.efficiency_score || 0)}">${team.efficiency_score || 'N/A'}</span></td>
+            <td>
+                <small class="text-success">${team.tasks_completed} terminées</small><br>
+                <small class="text-warning">${team.tasks_in_progress} en cours</small><br>
+                <small class="text-danger">${team.tasks_overdue} en retard</small>
+            </td>
+            <td>${team.avg_hours_per_member}h</td>
+            <td><span class="score-badge ${getScoreClass(team.workload_distribution_score || 0)}">${team.workload_distribution_score || 'N/A'}</span></td>
+            <td>
+                <span class="risk-indicator ${getRiskClass(team.burnout_risk_score || 0)}"></span>
+                ${team.burnout_risk_score || 'N/A'}
+            </td>
+        `;
+        tbody.appendChild(row);
+    });
+}
+
+function loadRecommendations() {
+    fetch('/hr-analytics/api/recommendations/')
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                updateRecommendations(data.data);
+            }
+        })
+        .catch(error => console.error('Erreur chargement recommandations:', error));
+}
+
+function updateRecommendations(recommendations) {
+    const container = document.getElementById('recommendationsContainer');
+    container.innerHTML = '';
+    
+    if (recommendations.length === 0) {
+        container.innerHTML = '<p class="text-muted">Aucune recommandation en attente.</p>';
+        return;
+    }
+    
+    recommendations.slice(0, 5).forEach(rec => {
+        const card = document.createElement('div');
+        card.className = `recommendation-card priority-${rec.priority_level}`;
+        card.innerHTML = `
+            <div class="d-flex justify-content-between align-items-start">
+                <div>
+                    <h6 class="mb-1">${rec.title}</h6>
+                    <p class="mb-2 text-muted">${rec.description}</p>
+                    <small class="text-info">Équipe ${rec.team_id} • ${rec.type}</small>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-${getPriorityColor(rec.priority_level)}">${rec.priority}</span>
+                    <br><small class="text-muted">Impact: ${rec.expected_impact}</small>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+    });
+}
+
+function getScoreClass(score) {
+    if (score >= 80) return 'score-excellent';
+    if (score >= 60) return 'score-good';
+    if (score >= 40) return 'score-average';
+    return 'score-poor';
+}
+
+function getRiskClass(score) {
+    if (score >= 75) return 'risk-critical';
+    if (score >= 50) return 'risk-high';
+    if (score >= 25) return 'risk-medium';
+    return 'risk-low';
+}
+
+function getPriorityColor(priority) {
+    const colors = {
+        'urgent': 'danger',
+        'high': 'warning',
+        'medium': 'info',
+        'low': 'success'
+    };
+    return colors[priority] || 'secondary';
+}
+
+// Actualisation automatique toutes les 5 minutes
+setInterval(() => {
+    loadTeamMetrics();
+    loadRecommendations();
+}, 300000);
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="container mt-4">
+  <h2 class="mb-4 text-primary"><i class="bi bi-people"></i> Détail de l'équipe : {{ team.name }}</h2>
+  <div class="card mb-4">
+    <div class="card-body">
+      <p><strong>Chef d'équipe :</strong> {% if team.lead %}{{ team.lead.get_full_name|default:team.lead.username }}{% else %}<span class="text-muted">Non attribué</span>{% endif %}</p>
+      <p><strong>Description :</strong> {{ team.description|default:'Aucune description.' }}</p>
+      <p><strong>Capacité hebdomadaire :</strong> {{ team.weekly_capacity_hours }}h</p>
+      <p><strong>Équipe parente :</strong> {{ team.parent.name|default:'-' }}</p>
+      <p><strong>Créée le :</strong> {{ team.created_at|date:'d/m/Y H:i' }}</p>
+    </div>
+  </div>
+  <h4>Membres de l'équipe</h4>
+  <ul class="list-group mb-4">
+    {% for member in members %}
+      <li class="list-group-item">
+        {{ member.user.get_full_name|default:member.user.username }}
+        {% if member.role == 'ADMIN' %}
+          <span class="badge bg-danger ms-2">Admin</span>
+        {% elif member.role == 'LEAD' %}
+          <span class="badge bg-primary ms-2">Chef d'Équipe</span>
+        {% else %}
+          <span class="badge bg-secondary ms-2">Membre</span>
+        {% endif %}
+        {% if member.skills.all %}
+          <span class="ms-3">
+            {% for skill in member.skills.all %}
+              <span class="badge bg-info text-dark me-1">{{ skill.name }}</span>
+            {% empty %}
+              <span class="text-muted">Aucune compétence</span>
+            {% endfor %}
+          </span>
+        {% endif %}
+      </li>
+    {% empty %}
+      <li class="list-group-item">Aucun membre dans cette équipe.</li>
+    {% endfor %}
+  </ul>
+  <div class="d-flex gap-2 mb-2">
+    <a href="{% url 'users:team_members_edit' team.pk %}" class="btn btn-outline-success btn-sm">Gérer les membres</a>
+    <a href="{% url 'users:team_edit' team.pk %}" class="btn btn-outline-secondary btn-sm">Modifier l'équipe</a>
+    <a href="{% url 'users:team_list' %}" class="btn btn-outline-primary btn-sm">Retour à la liste</a>
+  </div>
+</div>
+{% endblock %}

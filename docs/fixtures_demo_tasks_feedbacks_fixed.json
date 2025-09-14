@@ -1,0 +1,89 @@
+[
+  {
+    "model": "tasks.task",
+    "pk": 1,
+    "fields": {
+      "title": "Développer API v1",
+      "project": null,
+      "created_by": 1,
+      "status": "DONE",
+      "priority": "HIGH",
+      "type": "FEATURE",
+      "due_date": "2025-01-20",
+      "completed_at": "2025-01-22T10:00:00Z",
+      "created_at": "2025-01-10T09:00:00Z"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 2,
+    "fields": {
+      "title": "Corriger bug login",
+      "project": null,
+      "created_by": 2,
+      "status": "DONE",
+      "priority": "MED",
+      "type": "BUG",
+      "due_date": "2025-01-15",
+      "completed_at": "2025-01-14T14:00:00Z",
+      "created_at": "2025-01-05T09:00:00Z"
+    }
+  },
+  {
+    "model": "tasks.task",
+    "pk": 3,
+    "fields": {
+      "title": "Rédiger documentation",
+      "project": null,
+      "created_by": 3,
+      "status": "DONE",
+      "priority": "LOW",
+      "type": "DOC",
+      "due_date": "2025-01-10",
+      "completed_at": "2025-01-12T11:00:00Z",
+      "created_at": "2025-01-02T09:00:00Z"
+    }
+  },
+  {
+    "model": "feedback.taskfeedback",
+    "pk": 1,
+    "fields": {
+      "task": 1,
+      "author": 2,
+      "target_user": 1,
+      "rating": 4,
+      "comment": "Bon travail",
+      "feedback_type": "peer",
+      "is_anonymous": false,
+      "created_at": "2025-01-22T10:00:00Z"
+    }
+  },
+  {
+    "model": "feedback.taskfeedback",
+    "pk": 2,
+    "fields": {
+      "task": 2,
+      "author": 1,
+      "target_user": 2,
+      "rating": 5,
+      "comment": "Rapide et efficace",
+      "feedback_type": "manager",
+      "is_anonymous": false,
+      "created_at": "2025-01-14T14:00:00Z"
+    }
+  },
+  {
+    "model": "feedback.taskfeedback",
+    "pk": 3,
+    "fields": {
+      "task": 3,
+      "author": 1,
+      "target_user": 3,
+      "rating": 4,
+      "comment": "Bonne rédaction",
+      "feedback_type": "peer",
+      "is_anonymous": true,
+      "created_at": "2025-01-12T11:00:00Z"
+    }
+  }
+]

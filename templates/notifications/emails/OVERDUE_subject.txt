@@ -1,0 +1,1 @@
+[PTDL] Tâche en retard: {{ notif.payload.task_title|default:"Tâche" }}

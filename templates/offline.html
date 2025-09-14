@@ -1,0 +1,191 @@
+{% extends "base.html" %}
+
+{% block title %}Mode Hors Ligne - PTDL{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body text-center py-5">
+                <div class="mb-4">
+                    <i class="fas fa-wifi-slash fa-4x text-muted"></i>
+                </div>
+                
+                <h2 class="card-title text-primary mb-3">Mode Hors Ligne</h2>
+                
+                <p class="card-text text-muted mb-4">
+                    Vous êtes actuellement hors ligne. PTDL continue de fonctionner avec les données mises en cache.
+                </p>
+                
+                <div class="alert alert-info" role="alert">
+                    <i class="fas fa-info-circle me-2"></i>
+                    <strong>Fonctionnalités disponibles :</strong>
+                    <ul class="list-unstyled mt-2 mb-0">
+                        <li><i class="fas fa-check text-success me-2"></i> Consultation des tâches récentes</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Dashboard avec données en cache</li>
+                        <li><i class="fas fa-check text-success me-2"></i> Navigation dans l'application</li>
+                    </ul>
+                </div>
+                
+                <div class="alert alert-warning" role="alert">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Limitations :</strong>
+                    <ul class="list-unstyled mt-2 mb-0">
+                        <li><i class="fas fa-times text-danger me-2"></i> Pas de nouvelles données</li>
+                        <li><i class="fas fa-times text-danger me-2"></i> Modifications non synchronisées</li>
+                        <li><i class="fas fa-times text-danger me-2"></i> API IA/ML indisponible</li>
+                    </ul>
+                </div>
+                
+                <div class="d-grid gap-2 d-md-block">
+                    <button class="btn btn-primary" onclick="checkConnection()">
+                        <i class="fas fa-sync-alt me-2"></i>
+                        Vérifier la connexion
+                    </button>
+                    <a href="/dashboard/" class="btn btn-outline-secondary">
+                        <i class="fas fa-home me-2"></i>
+                        Retour au Dashboard
+                    </a>
+                </div>
+                
+                <div id="connection-status" class="mt-3"></div>
+            </div>
+        </div>
+        
+        <!-- Données en cache disponibles -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-database me-2"></i>
+                    Données disponibles hors ligne
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-tasks text-primary me-2"></i>
+                            <span>Tâches récentes</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-chart-bar text-success me-2"></i>
+                            <span>Statistiques du dashboard</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-users text-info me-2"></i>
+                            <span>Informations d'équipe</span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-bell text-warning me-2"></i>
+                            <span>Notifications récentes</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-calendar text-secondary me-2"></i>
+                            <span>Calendrier des tâches</span>
+                        </div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-robot text-primary me-2"></i>
+                            <span>Prédictions IA (cache)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Conseils pour le mode hors ligne -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-lightbulb me-2"></i>
+                    Conseils pour le mode hors ligne
+                </h5>
+            </div>
+            <div class="card-body">
+                <ul class="list-unstyled">
+                    <li class="mb-2">
+                        <i class="fas fa-sync text-primary me-2"></i>
+                        Vos modifications seront automatiquement synchronisées dès le retour de la connexion
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-save text-success me-2"></i>
+                        Les données importantes sont sauvegardées localement
+                    </li>
+                    <li class="mb-2">
+                        <i class="fas fa-mobile-alt text-info me-2"></i>
+                        L'application fonctionne normalement même sans internet
+                    </li>
+                    <li class="mb-0">
+                        <i class="fas fa-shield-alt text-warning me-2"></i>
+                        Vos données restent sécurisées en mode hors ligne
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function checkConnection() {
+    const statusDiv = document.getElementById('connection-status');
+    statusDiv.innerHTML = '<div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>Vérification...';
+    
+    // Tenter une requête simple pour vérifier la connexion
+    fetch('/dashboard/', { method: 'HEAD', cache: 'no-cache' })
+        .then(response => {
+            if (response.ok) {
+                statusDiv.innerHTML = '<div class="alert alert-success mt-2"><i class="fas fa-check-circle me-2"></i>Connexion rétablie ! Redirection...</div>';
+                setTimeout(() => {
+                    window.location.href = '/dashboard/';
+                }, 2000);
+            } else {
+                throw new Error('Pas de connexion');
+            }
+        })
+        .catch(() => {
+            statusDiv.innerHTML = '<div class="alert alert-danger mt-2"><i class="fas fa-times-circle me-2"></i>Toujours hors ligne</div>';
+            setTimeout(() => {
+                statusDiv.innerHTML = '';
+            }, 3000);
+        });
+}
+
+// Vérification automatique de la connexion toutes les 30 secondes
+setInterval(() => {
+    if (navigator.onLine) {
+        fetch('/dashboard/', { method: 'HEAD', cache: 'no-cache' })
+            .then(response => {
+                if (response.ok) {
+                    // Afficher une notification de reconnexion
+                    const reconnectAlert = document.createElement('div');
+                    reconnectAlert.className = 'alert alert-success alert-dismissible fade show position-fixed';
+                    reconnectAlert.style.cssText = 'top: 20px; right: 20px; z-index: 1060; max-width: 300px;';
+                    reconnectAlert.innerHTML = `
+                        <strong>Connexion rétablie!</strong>
+                        <p class="mb-2">Vous pouvez maintenant utiliser toutes les fonctionnalités.</p>
+                        <button type="button" class="btn btn-sm btn-success me-2" onclick="window.location.href='/dashboard/'">
+                            Actualiser
+                        </button>
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    `;
+                    document.body.appendChild(reconnectAlert);
+                }
+            })
+            .catch(() => {
+                // Toujours hors ligne
+            });
+    }
+}, 30000);
+
+// Écouter les événements de connexion
+window.addEventListener('online', () => {
+    checkConnection();
+});
+
+window.addEventListener('offline', () => {
+    const statusDiv = document.getElementById('connection-status');
+    statusDiv.innerHTML = '<div class="alert alert-warning mt-2"><i class="fas fa-wifi-slash me-2"></i>Connexion perdue</div>';
+});
+</script>
+{% endblock %}

@@ -1,0 +1,1 @@
+[PTDL] Nouvelle assignation: {{ notif.payload.task_title|default:"Tâche" }}

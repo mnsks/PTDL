@@ -1,0 +1,9 @@
+Bonjour {{ notif.user.first_name|default:notif.user.username }},
+
+La tâche "{{ notif.payload.task_title|default:"Tâche" }}" est en retard.
+Échéance: {{ notif.payload.due_date|default:"?" }}
+
+Ouvrir dans l'application: {{ request_scheme|default:"https" }}://{{ request_host|default:"localhost" }}/notifications/
+
+--
+PTDL
